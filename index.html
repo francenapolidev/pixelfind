@@ -38,7 +38,7 @@
       background-color: var(--bg);
       color: var(--text);
       transition: background-color 0.3s, color 0.3s;
-      padding-bottom: 40px;
+      padding-bottom: 95px;
     }
 
     header {
@@ -199,6 +199,10 @@
       cursor: pointer;
     }
 
+    .card.selected {
+      outline: 3px solid var(--primary);
+    }
+
     .card img {
       width: 100%;
       display: block;
@@ -207,23 +211,26 @@
 
     .card:hover img { transform: scale(1.03); }
 
-    .fav-badge {
+    .fav-badge, .select-badge {
       position: absolute;
       top: 8px;
-      right: 8px;
-      background: rgba(0, 0, 0, 0.55);
+      background: rgba(0, 0, 0, 0.6);
       color: white;
       border: none;
       width: 34px;
       height: 34px;
       border-radius: 50%;
-      font-size: 1.1rem;
+      font-size: 1rem;
       display: flex;
       align-items: center;
       justify-content: center;
       cursor: pointer;
       backdrop-filter: blur(4px);
     }
+
+    .fav-badge { right: 8px; }
+    .select-badge { left: 8px; font-weight: bold; }
+    .select-badge.active { background: var(--primary); color: #fff; }
 
     .status-msg {
       text-align: center;
@@ -236,6 +243,50 @@
     .load-more-wrap {
       text-align: center;
       margin-top: 20px;
+    }
+
+    /* Barre flottante Confronto / Collage (max 5) */
+    .selection-bar {
+      position: fixed;
+      bottom: 14px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: calc(100% - 24px);
+      max-width: 760px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.28);
+      border-radius: 16px;
+      padding: 10px 14px;
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      z-index: 500;
+      flex-wrap: wrap;
+    }
+
+    .selection-bar.open { display: flex; }
+
+    .sel-thumbs {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .sel-thumb {
+      width: 38px;
+      height: 38px;
+      border-radius: 8px;
+      object-fit: cover;
+      border: 2px solid var(--primary);
+    }
+
+    .sel-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
     }
 
     .modal-overlay {
@@ -265,6 +316,10 @@
       box-shadow: 0 10px 30px rgba(0,0,0,0.5);
     }
 
+    .modal-box.wide {
+      max-width: 960px;
+    }
+
     .modal-header {
       display: flex;
       justify-content: space-between;
@@ -292,7 +347,7 @@
       margin-bottom: 8px;
     }
 
-    .setting-row select, .setting-row input {
+    .setting-row select, .setting-row input[type="text"] {
       width: 100%;
       padding: 10px;
       border-radius: 10px;
@@ -318,7 +373,7 @@
     }
 
     .btn-action {
-      padding: 12px;
+      padding: 11px 14px;
       border-radius: 10px;
       border: none;
       font-weight: bold;
@@ -331,6 +386,73 @@
     .btn-hd { background: #10b981; color: white; }
     .btn-wall { background: #8b5cf6; color: white; grid-column: span 2; }
     .btn-fav-modal { background: var(--bg); color: var(--text); border: 1px solid var(--border); grid-column: span 2; }
+    .btn-clear { background: #ef4444; color: white; }
+
+    /* Griglia Confronto fino a 5 immagini */
+    .compare-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(165px, 1fr));
+      gap: 12px;
+    }
+
+    .compare-item {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .compare-item img {
+      width: 100%;
+      height: 190px;
+      object-fit: contain;
+      background: #000;
+      border-radius: 8px;
+    }
+
+    .compare-title {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    /* Collage Canvas */
+    .collage-controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+      margin-bottom: 14px;
+      background: var(--bg);
+      padding: 12px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+    }
+
+    .collage-controls label {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.9rem;
+      font-weight: 600;
+    }
+
+    #collageCanvas {
+      width: 100%;
+      max-height: 60vh;
+      object-fit: contain;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: #111;
+      display: block;
+      margin-bottom: 14px;
+    }
 
     .wallpaper-sim {
       position: fixed;
@@ -406,6 +528,17 @@
     <button class="filter-btn" onclick="loadMore()" data-i18n="loadMore">➕ Charger 20 images de plus</button>
   </div>
 
+  <!-- BARRE FLOTTANTE CONFRONTO / COLLAGE (MAX 5) -->
+  <div class="selection-bar" id="selectionBar">
+    <div class="sel-thumbs" id="selThumbs"></div>
+    <div style="font-weight:700; font-size:0.9rem;" id="selCounter">0/5</div>
+    <div class="sel-actions">
+      <button class="btn-action btn-dl" onclick="openCompareModal()">⚖️ Confronta</button>
+      <button class="btn-action btn-hd" onclick="openCollageModal()">🧩 Crea Collage</button>
+      <button class="btn-action btn-clear" onclick="clearSelection()">✕</button>
+    </div>
+  </div>
+
   <!-- MODALE PARAMÈTRES -->
   <div class="modal-overlay" id="settingsModal">
     <div class="modal-box">
@@ -460,6 +593,43 @@
     </div>
   </div>
 
+  <!-- MODALE CONFRONTO (MAX 5) -->
+  <div class="modal-overlay" id="compareModal">
+    <div class="modal-box wide">
+      <div class="modal-header">
+        <h3>⚖️ Confronto Immagini (max 5)</h3>
+        <button class="close-btn" onclick="closeCompareModal()">✕</button>
+      </div>
+      <div class="compare-grid" id="compareGrid"></div>
+    </div>
+  </div>
+
+  <!-- MODALE CREA COLLAGE (MAX 5) -->
+  <div class="modal-overlay" id="collageModal">
+    <div class="modal-box wide">
+      <div class="modal-header">
+        <h3>🧩 Crea Collage (max 5)</h3>
+        <button class="close-btn" onclick="closeCollageModal()">✕</button>
+      </div>
+
+      <div class="collage-controls">
+        <label>
+          Bordo (px):
+          <input type="range" id="collageGap" min="0" max="30" value="10" oninput="drawCollage()">
+          <span id="collageGapVal">10</span>
+        </label>
+        <label>
+          Sfondo:
+          <input type="color" id="collageBg" value="#ffffff" onchange="drawCollage()">
+        </label>
+        <button class="btn-action btn-hd" onclick="downloadCollage()">⬇️ Scarica Collage (PNG)</button>
+      </div>
+
+      <canvas id="collageCanvas" width="1200" height="800"></canvas>
+      <small id="collageNote" style="color:var(--text-muted); display:block;"></small>
+    </div>
+  </div>
+
   <!-- SIMULATEUR FOND D'ÉCRAN TÉLÉPHONE -->
   <div class="wallpaper-sim" id="wallpaperSim">
     <div style="text-align:center;">
@@ -474,6 +644,8 @@
   </div>
 
   <script>
+    const MAX_SELECTION = 5;
+
     const translations = {
       fr: {
         settings: "Paramètres", searchPlaceholder: "Chercher (FR, IT, EN, ES, JA)...", searchBtn: "Chercher",
@@ -574,12 +746,14 @@
     let showingFavs = false;
     let currentImages = [];
     let selectedImage = null;
+    let selectedForTool = []; // max 5 immagini per Confronto / Collage
 
     window.onload = () => {
       document.getElementById('langSelect').value = currentLang;
       document.getElementById('apiKeyInput').value = apiKey;
       if (isDark) document.body.classList.add('dark');
       updateFavCount();
+      updateSelectionBar();
       applyTranslations();
       fetchImages();
     };
@@ -793,10 +967,14 @@
 
       list.forEach(img => {
         const isFav = favorites.some(f => String(f.id) === String(img.id));
+        const isSel = selectedForTool.some(s => String(s.id) === String(img.id));
         const card = document.createElement('div');
-        card.className = 'card';
+        card.className = `card${isSel ? ' selected' : ''}`;
         card.innerHTML = `
           <img src="${img.webformatURL}" alt="${img.tags}" loading="lazy" onclick="openImageModal('${img.id}')" onerror="this.parentElement.style.display='none'">
+          <button class="select-badge ${isSel ? 'active' : ''}" title="Confronta / Collage (max 5)" onclick="event.stopPropagation(); toggleSelectForTool('${img.id}')">
+            ${isSel ? '✓' : '+'}
+          </button>
           <button class="fav-badge" onclick="event.stopPropagation(); toggleFavorite('${img.id}')">
             ${isFav ? '❤️' : '🤍'}
           </button>
@@ -805,6 +983,179 @@
       });
     }
 
+    /* SELEZIONE CONFRONTO / COLLAGE (MAX 5) */
+    function toggleSelectForTool(id) {
+      const idx = selectedForTool.findIndex(item => String(item.id) === String(id));
+      if (idx > -1) {
+        selectedForTool.splice(idx, 1);
+      } else {
+        if (selectedForTool.length >= MAX_SELECTION) {
+          alert(`Puoi selezionare al massimo ${MAX_SELECTION} immagini!`);
+          return;
+        }
+        const pool = [...currentImages, ...favorites];
+        const imgObj = pool.find(i => String(i.id) === String(id));
+        if (imgObj) selectedForTool.push(imgObj);
+      }
+      updateSelectionBar();
+      if (showingFavs) renderFavorites();
+      else renderGallery(currentImages);
+    }
+
+    function clearSelection() {
+      selectedForTool = [];
+      updateSelectionBar();
+      if (showingFavs) renderFavorites();
+      else renderGallery(currentImages);
+    }
+
+    function updateSelectionBar() {
+      const bar = document.getElementById('selectionBar');
+      const thumbs = document.getElementById('selThumbs');
+      const counter = document.getElementById('selCounter');
+
+      if (selectedForTool.length === 0) {
+        bar.classList.remove('open');
+        return;
+      }
+
+      bar.classList.add('open');
+      counter.textContent = `${selectedForTool.length}/${MAX_SELECTION}`;
+      thumbs.innerHTML = selectedForTool.map(img => `
+        <img class="sel-thumb" src="${img.webformatURL}" alt="" onclick="toggleSelectForTool('${img.id}')" title="Clicca per rimuovere">
+      `).join('');
+    }
+
+    function openCompareModal() {
+      if (selectedForTool.length < 2) {
+        alert('Seleziona almeno 2 immagini (fino a 5) per confrontarle.');
+        return;
+      }
+      const grid = document.getElementById('compareGrid');
+      grid.innerHTML = selectedForTool.slice(0, MAX_SELECTION).map(img => {
+        const dlUrl = img.largeImageURL || img.webformatURL;
+        return `
+          <div class="compare-item">
+            <img src="${dlUrl}" alt="${img.tags || 'Image'}">
+            <div class="compare-title">${img.tags || 'Image'}</div>
+            <button class="btn-action btn-dl" onclick="forceDownload('${dlUrl}', 'pixelfind_${img.id}.jpg')">⬇️ Scarica</button>
+          </div>
+        `;
+      }).join('');
+      document.getElementById('compareModal').classList.add('open');
+    }
+
+    function closeCompareModal() {
+      document.getElementById('compareModal').classList.remove('open');
+    }
+
+    function openCollageModal() {
+      if (selectedForTool.length < 2) {
+        alert('Seleziona almeno 2 immagini (fino a 5) per creare un collage.');
+        return;
+      }
+      document.getElementById('collageModal').classList.add('open');
+      drawCollage();
+    }
+
+    function closeCollageModal() {
+      document.getElementById('collageModal').classList.remove('open');
+    }
+
+    function drawCollage() {
+      const canvas = document.getElementById('collageCanvas');
+      const ctx = canvas.getContext('2d');
+      const gap = parseInt(document.getElementById('collageGap').value, 10) || 0;
+      const bg = document.getElementById('collageBg').value || '#ffffff';
+      const note = document.getElementById('collageNote');
+      document.getElementById('collageGapVal').textContent = gap;
+
+      const items = selectedForTool.slice(0, MAX_SELECTION);
+      const W = canvas.width;
+      const H = canvas.height;
+
+      ctx.fillStyle = bg;
+      ctx.fillRect(0, 0, W, H);
+      note.textContent = '';
+
+      const n = items.length;
+      const boxes = [];
+
+      if (n === 2) {
+        const w = (W - gap * 3) / 2;
+        const h = H - gap * 2;
+        boxes.push({ x: gap, y: gap, w, h });
+        boxes.push({ x: gap * 2 + w, y: gap, w, h });
+      } else if (n === 3) {
+        const topH = (H - gap * 3) / 2;
+        const topW = W - gap * 2;
+        const botW = (W - gap * 3) / 2;
+        boxes.push({ x: gap, y: gap, w: topW, h: topH });
+        boxes.push({ x: gap, y: gap * 2 + topH, w: botW, h: topH });
+        boxes.push({ x: gap * 2 + botW, y: gap * 2 + topH, w: botW, h: topH });
+      } else if (n === 4) {
+        const w = (W - gap * 3) / 2;
+        const h = (H - gap * 3) / 2;
+        boxes.push({ x: gap, y: gap, w, h });
+        boxes.push({ x: gap * 2 + w, y: gap, w, h });
+        boxes.push({ x: gap, y: gap * 2 + h, w, h });
+        boxes.push({ x: gap * 2 + w, y: gap * 2 + h, w, h });
+      } else {
+        // 5 immagini: 3 sopra, 2 sotto
+        const rowH = (H - gap * 3) / 2;
+        const topW = (W - gap * 4) / 3;
+        const botW = (W - gap * 3) / 2;
+        for (let i = 0; i < 3; i++) {
+          boxes.push({ x: gap + i * (topW + gap), y: gap, w: topW, h: rowH });
+        }
+        for (let i = 0; i < 2; i++) {
+          boxes.push({ x: gap + i * (botW + gap), y: gap * 2 + rowH, w: botW, h: rowH });
+        }
+      }
+
+      items.forEach((item, idx) => {
+        const box = boxes[idx];
+        const img = new Image();
+        img.crossOrigin = 'anonymous';
+        img.onload = () => {
+          const scale = Math.max(box.w / img.width, box.h / img.height);
+          const sw = box.w / scale;
+          const sh = box.h / scale;
+          const sx = (img.width - sw) / 2;
+          const sy = (img.height - sh) / 2;
+          ctx.drawImage(img, sx, sy, sw, sh, box.x, box.y, box.w, box.h);
+        };
+        img.onerror = () => {
+          // Fallback senza crossOrigin per la sola anteprima visiva
+          const fallback = new Image();
+          fallback.onload = () => {
+            const scale = Math.max(box.w / fallback.width, box.h / fallback.height);
+            const sw = box.w / scale;
+            const sh = box.h / scale;
+            const sx = (fallback.width - sw) / 2;
+            const sy = (fallback.height - sh) / 2;
+            ctx.drawImage(fallback, sx, sy, sw, sh, box.x, box.y, box.w, box.h);
+          };
+          fallback.src = item.webformatURL;
+          note.textContent = 'Nota: alcune immagini esterne potrebbero bloccare il salvataggio diretto del canvas per restrizioni CORS.';
+        };
+        img.src = item.webformatURL;
+      });
+    }
+
+    function downloadCollage() {
+      const canvas = document.getElementById('collageCanvas');
+      try {
+        const link = document.createElement('a');
+        link.download = 'pixelfind-collage.png';
+        link.href = canvas.toDataURL('image/png');
+        link.click();
+      } catch (e) {
+        alert('Impossibile esportare il PNG a causa delle restrizioni CORS di una delle immagini selezionate.');
+      }
+    }
+
+    /* PREFERITI */
     function toggleFavorite(id) {
       const idx = favorites.findIndex(f => String(f.id) === String(id));
       if (idx > -1) {
@@ -845,6 +1196,7 @@
       }
     }
 
+    /* MODALE IMMAGINE & DOWNLOAD */
     function openImageModal(id) {
       const pool = showingFavs ? favorites : currentImages;
       selectedImage = pool.find(i => String(i.id) === String(id));
@@ -863,38 +1215,47 @@
     function updateModalFavButton() {
       if (!selectedImage) return;
       const isFav = favorites.some(f => String(f.id) === String(selectedImage.id));
-      document.getElementById('modalFavBtn').textContent = isFav ? '💔 Retirer des favoris' : '❤️ Ajouter aux favoris';
+      const btn = document.getElementById('modalFavBtn');
+      btn.textContent = isFav ? '💔 Retirer des favoris' : '❤️ Ajouter aux favoris';
     }
 
     function toggleFavoriteCurrent() {
-      if (selectedImage) toggleFavorite(selectedImage.id);
+      if (!selectedImage) return;
+      toggleFavorite(selectedImage.id);
     }
 
-    async function downloadCurrent(quality) {
-      if (!selectedImage) return;
-      const url = quality === 'hd' ? (selectedImage.largeImageURL || selectedImage.webformatURL) : selectedImage.webformatURL;
+    async function forceDownload(url, filename) {
       try {
-        const response = await fetch(url);
-        const blob = await response.blob();
+        const res = await fetch(url);
+        const blob = await res.blob();
         const blobUrl = URL.createObjectURL(blob);
         const a = document.createElement('a');
         a.href = blobUrl;
-        a.download = `PixelFind-${selectedImage.id}-${quality}.jpg`;
+        a.download = filename;
         document.body.appendChild(a);
         a.click();
-        document.body.removeChild(a);
-        URL.revokeObjectURL(blobUrl);
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(blobUrl), 1500);
       } catch (e) {
-        window.open(url, '_blank');
+        window.open(url, '_blank', 'noopener');
       }
     }
 
+    function downloadCurrent(mode) {
+      if (!selectedImage) return;
+      const url = mode === 'hd'
+        ? (selectedImage.largeImageURL || selectedImage.webformatURL)
+        : (selectedImage.webformatURL || selectedImage.largeImageURL);
+      forceDownload(url, `pixelfind_${selectedImage.id}_${mode}.jpg`);
+    }
+
+    /* SIMULATEUR FOND D'ÉCRAN */
     function openWallpaperPreview() {
       if (!selectedImage) return;
       const sim = document.getElementById('wallpaperSim');
-      sim.style.backgroundImage = `url('${selectedImage.largeImageURL || selectedImage.webformatURL}')`;
+      sim.style.backgroundImage = `url("${selectedImage.largeImageURL || selectedImage.webformatURL}")`;
       const now = new Date();
-      document.getElementById('simClock').textContent = now.getHours().toString().padStart(2,'0') + ':' + now.getMinutes().toString().padStart(2,'0');
+      document.getElementById('simClock').textContent = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
       sim.classList.add('open');
     }
 
@@ -902,68 +1263,13 @@
       document.getElementById('wallpaperSim').classList.remove('open');
     }
 
-    function openSettings() { document.getElementById('settingsModal').classList.add('open'); }
-    function closeSettings() { document.getElementById('settingsModal').classList.remove('open'); }
-  </script>
+    /* PARAMÈTRES */
+    function openSettings() {
+      document.getElementById('settingsModal').classList.add('open');
+    }
 
-  <!-- CONNEXION GOOGLE (FIREBASE) -->
-  <script type="module">
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-    import {
-      getAuth,
-      GoogleAuthProvider,
-      signInWithPopup,
-      signOut,
-      onAuthStateChanged
-    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-
-    const firebaseConfig = {
-      apiKey: "AIzaSyDtxGj1tEpZPc0dRB0y0v2ro28fgwEQ93E",
-      authDomain: "pixelfind-1d9de.firebaseapp.com",
-      projectId: "pixelfind-1d9de",
-      storageBucket: "pixelfind-1d9de.firebasestorage.app"
-    };
-
-    const btnLogin = document.getElementById("btnGoogleLogin");
-    const btnLogout = document.getElementById("btnGoogleLogout");
-    const userBox = document.getElementById("googleUserBox");
-    const avatarEl = document.getElementById("googleAvatar");
-    const nameEl = document.getElementById("googleName");
-
-    if (firebaseConfig.apiKey !== "TA_CLE_FIREBASE_API") {
-      const app = initializeApp(firebaseConfig);
-      const auth = getAuth(app);
-      const provider = new GoogleAuthProvider();
-
-      btnLogin.addEventListener("click", async () => {
-        try {
-          await signInWithPopup(auth, provider);
-        } catch (err) {
-          alert("Connexion Google impossible ici : vérifie que ton site est publié en HTTPS et que le domaine est autorisé dans Firebase.");
-        }
-      });
-
-      btnLogout.addEventListener("click", async () => {
-        await signOut(auth);
-      });
-
-      onAuthStateChanged(auth, (user) => {
-        if (user) {
-          btnLogin.style.display = "none";
-          userBox.style.display = "flex";
-          nameEl.textContent = user.displayName || user.email;
-          if (user.photoURL) avatarEl.src = user.photoURL;
-        } else {
-          btnLogin.style.display = "flex";
-          userBox.style.display = "none";
-          avatarEl.src = "";
-          nameEl.textContent = "";
-        }
-      });
-    } else {
-      btnLogin.addEventListener("click", () => {
-        alert("Pour activer le bouton Google, remplace les informations firebaseConfig tout en bas de index.html par celles de ton projet Firebase, puis publie ton site en HTTPS.");
-      });
+    function closeSettings() {
+      document.getElementById('settingsModal').classList.remove('open');
     }
   </script>
 </body>
