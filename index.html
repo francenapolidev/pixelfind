@@ -1,0 +1,970 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PixelFind - Images Libres</title>
+  <style>
+    :root {
+      --bg: #f4f6f9;
+      --surface: #ffffff;
+      --text: #1a1d20;
+      --text-muted: #6c757d;
+      --primary: #3b82f6;
+      --primary-hover: #2563eb;
+      --border: #e2e8f0;
+      --shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+    }
+
+    body.dark {
+      --bg: #0f172a;
+      --surface: #1e293b;
+      --text: #f8fafc;
+      --text-muted: #94a3b8;
+      --primary: #60a5fa;
+      --primary-hover: #3b82f6;
+      --border: #334155;
+      --shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    body {
+      background-color: var(--bg);
+      color: var(--text);
+      transition: background-color 0.3s, color 0.3s;
+      padding-bottom: 40px;
+    }
+
+    header {
+      background-color: var(--surface);
+      padding: 15px 20px;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      box-shadow: var(--shadow);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      max-width: 1200px;
+      margin: 0 auto 12px auto;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .logo {
+      font-size: 1.4rem;
+      font-weight: 800;
+      color: var(--primary);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .icon-btn {
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 8px 12px;
+      border-radius: 10px;
+      cursor: pointer;
+      font-size: 0.95rem;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      font-weight: 600;
+    }
+
+    .icon-btn.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+
+    .search-box {
+      display: flex;
+      max-width: 800px;
+      margin: 0 auto;
+      gap: 8px;
+    }
+
+    .search-box input {
+      flex: 1;
+      padding: 12px 16px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font-size: 1rem;
+      outline: none;
+    }
+
+    .search-box button {
+      padding: 0 20px;
+      border-radius: 12px;
+      border: none;
+      background: var(--primary);
+      color: white;
+      font-weight: bold;
+      font-size: 1rem;
+      cursor: pointer;
+    }
+
+    .suggestions {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding: 12px 20px 4px 20px;
+      max-width: 1200px;
+      margin: 0 auto;
+      scrollbar-width: none;
+    }
+    .suggestions::-webkit-scrollbar { display: none; }
+
+    .chip {
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 6px 14px;
+      border-radius: 20px;
+      font-size: 0.85rem;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+    .chip:hover { border-color: var(--primary); color: var(--primary); }
+
+    .filters {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
+      padding: 12px 20px;
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+
+    .filter-btn {
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 8px 14px;
+      border-radius: 10px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .filter-btn.active {
+      background: var(--primary);
+      color: white;
+      border-color: var(--primary);
+    }
+
+    .gallery {
+      columns: 2 160px;
+      column-gap: 12px;
+      padding: 10px 15px;
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+
+    @media (min-width: 768px) {
+      .gallery { columns: 4 220px; column-gap: 16px; }
+    }
+
+    .card {
+      break-inside: avoid;
+      margin-bottom: 12px;
+      background: var(--surface);
+      border-radius: 12px;
+      overflow: hidden;
+      position: relative;
+      box-shadow: var(--shadow);
+      cursor: pointer;
+    }
+
+    .card img {
+      width: 100%;
+      display: block;
+      transition: transform 0.3s;
+    }
+
+    .card:hover img { transform: scale(1.03); }
+
+    .fav-badge {
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      background: rgba(0, 0, 0, 0.55);
+      color: white;
+      border: none;
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      font-size: 1.1rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      backdrop-filter: blur(4px);
+    }
+
+    .status-msg {
+      text-align: center;
+      padding: 40px 20px;
+      color: var(--text-muted);
+      font-size: 1.05rem;
+      line-height: 1.5;
+    }
+
+    .load-more-wrap {
+      text-align: center;
+      margin-top: 20px;
+    }
+
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.75);
+      display: none;
+      justify-content: center;
+      align-items: center;
+      z-index: 1000;
+      padding: 15px;
+      backdrop-filter: blur(4px);
+    }
+
+    .modal-overlay.open { display: flex; }
+
+    .modal-box {
+      background: var(--surface);
+      color: var(--text);
+      border-radius: 16px;
+      width: 100%;
+      max-width: 500px;
+      max-height: 90vh;
+      overflow-y: auto;
+      padding: 20px;
+      position: relative;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+    }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 18px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 10px;
+    }
+
+    .close-btn {
+      background: none;
+      border: none;
+      color: var(--text);
+      font-size: 1.5rem;
+      cursor: pointer;
+    }
+
+    .setting-row {
+      margin-bottom: 18px;
+    }
+
+    .setting-row label {
+      display: block;
+      font-weight: 600;
+      margin-bottom: 8px;
+    }
+
+    .setting-row select, .setting-row input {
+      width: 100%;
+      padding: 10px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font-size: 1rem;
+    }
+
+    .preview-img {
+      width: 100%;
+      max-height: 55vh;
+      object-fit: contain;
+      border-radius: 10px;
+      background: #000;
+      margin-bottom: 15px;
+    }
+
+    .action-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .btn-action {
+      padding: 12px;
+      border-radius: 10px;
+      border: none;
+      font-weight: bold;
+      cursor: pointer;
+      font-size: 0.9rem;
+      text-align: center;
+    }
+
+    .btn-dl { background: var(--primary); color: white; }
+    .btn-hd { background: #10b981; color: white; }
+    .btn-wall { background: #8b5cf6; color: white; grid-column: span 2; }
+    .btn-fav-modal { background: var(--bg); color: var(--text); border: 1px solid var(--border); grid-column: span 2; }
+
+    .wallpaper-sim {
+      position: fixed;
+      inset: 0;
+      z-index: 2000;
+      background-size: cover;
+      background-position: center;
+      display: none;
+      flex-direction: column;
+      justify-content: space-between;
+      align-items: center;
+      padding: 60px 20px 30px 20px;
+      color: white;
+      text-shadow: 0 2px 10px rgba(0,0,0,0.7);
+    }
+    .wallpaper-sim.open { display: flex; }
+    .lock-clock { font-size: 4.5rem; font-weight: 200; line-height: 1; }
+    .lock-date { font-size: 1.2rem; margin-top: 8px; }
+    .wall-tip {
+      background: rgba(0,0,0,0.75);
+      padding: 15px;
+      border-radius: 14px;
+      text-align: center;
+      font-size: 0.9rem;
+      max-width: 340px;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="top-bar">
+      <div class="logo">🖼️ PixelFind</div>
+      <div class="top-actions">
+        <button class="icon-btn" id="btnFavTab" onclick="toggleFavView()">❤️ <span id="favCount">0</span></button>
+        <button class="icon-btn" onclick="openSettings()">⚙️ <span data-i18n="settings">Paramètres</span></button>
+        <button class="icon-btn" id="btnGoogleLogin">🔐 Google</button>
+        <div id="googleUserBox" style="display:none; align-items:center; gap:6px; font-size:0.85rem; font-weight:600;">
+          <img id="googleAvatar" src="" alt="Avatar" style="width:28px; height:28px; border-radius:50%; object-fit:cover;">
+          <span id="googleName"></span>
+          <button class="icon-btn" id="btnGoogleLogout" style="padding:4px 8px; font-size:0.75rem;">Déco</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="search-box">
+      <input type="text" id="searchInput" data-i18n-placeholder="searchPlaceholder" placeholder="Chercher (FR, IT, EN, ES, JA)..." onkeypress="if(event.key==='Enter') newSearch()">
+      <button onclick="newSearch()" data-i18n="searchBtn">Chercher</button>
+    </div>
+  </header>
+
+  <div class="suggestions" id="suggestionsBar">
+    <button class="chip" onclick="quickSearch('Dog')" data-i18n="tagDog">🐶 Chien</button>
+    <button class="chip" onclick="quickSearch('Cat')" data-i18n="tagCat">🐱 Chat</button>
+    <button class="chip" onclick="quickSearch('Nature')" data-i18n="tagNature">🌿 Nature</button>
+    <button class="chip" onclick="quickSearch('Space')" data-i18n="tagSpace">🚀 Espace</button>
+    <button class="chip" onclick="quickSearch('Football')" data-i18n="tagFootball">⚽ Football</button>
+    <button class="chip" onclick="quickSearch('Manga')" data-i18n="tagManga">🎌 Manga</button>
+    <button class="chip" onclick="quickSearch('Car')" data-i18n="tagCars">🏎️ Voiture</button>
+  </div>
+
+  <div class="filters">
+    <button class="filter-btn active" onclick="setCategory('all', this)" data-i18n="catAll">1. Tous</button>
+    <button class="filter-btn" onclick="setCategory('photo', this)" data-i18n="catReal">2. Image réelle</button>
+    <button class="filter-btn" onclick="setCategory('illustration', this)" data-i18n="catDraw">3. Dessin</button>
+    <button class="filter-btn" id="btnPortrait" onclick="togglePortrait(this)" data-i18n="portraitFilter">📱 Format Téléphone</button>
+  </div>
+
+  <div id="statusMsg" class="status-msg"></div>
+  <div class="gallery" id="gallery"></div>
+
+  <div class="load-more-wrap" id="loadMoreWrap" style="display:none;">
+    <button class="filter-btn" onclick="loadMore()" data-i18n="loadMore">➕ Charger 20 images de plus</button>
+  </div>
+
+  <!-- MODALE PARAMÈTRES -->
+  <div class="modal-overlay" id="settingsModal">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3 data-i18n="settingsTitle">⚙️ Paramètres</h3>
+        <button class="close-btn" onclick="closeSettings()">✕</button>
+      </div>
+
+      <div class="setting-row">
+        <label data-i18n="langLabel">🌍 Langue / Language</label>
+        <select id="langSelect" onchange="changeLanguage(this.value)">
+          <option value="fr">🇫🇷 Français</option>
+          <option value="it">🇮🇹 Italiano</option>
+          <option value="en-GB">🇬🇧 English (UK)</option>
+          <option value="en-US">🇺🇸 English (USA)</option>
+          <option value="es">🇪🇸 Español</option>
+          <option value="ja">🇯🇵 日本語 (Japonais)</option>
+        </select>
+      </div>
+
+      <div class="setting-row">
+        <label data-i18n="themeLabel">🎨 Apparence</label>
+        <button class="filter-btn" style="width:100%" onclick="toggleDarkMode()" id="darkModeBtn">🌙 Activer le Mode Sombre</button>
+      </div>
+
+      <div class="setting-row">
+        <label>🔑 Clé API Pixabay (Optionnelle)</label>
+        <input type="text" id="apiKeyInput" placeholder="Colle ta clé API ici..." onchange="saveApiKey(this.value)">
+        <small style="color:var(--text-muted); display:block; margin-top:5px;">
+          Sans clé, le site utilise Openverse & Wikimedia Commons (images libres de droits). Tu peux aussi ajouter une clé Pixabay gratuite ici.
+        </small>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODALE AGRANDISSEMENT IMAGE -->
+  <div class="modal-overlay" id="imageModal">
+    <div class="modal-box">
+      <div class="modal-header">
+        <span id="modalTags" style="font-weight:600; font-size:0.9rem; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; max-width:85%;">Image</span>
+        <button class="close-btn" onclick="closeImageModal()">✕</button>
+      </div>
+
+      <img id="modalImg" class="preview-img" src="" alt="">
+
+      <div class="action-grid">
+        <button class="btn-action btn-dl" onclick="downloadCurrent('normal')" data-i18n="dlNormal">⬇️ Télécharger (Normal)</button>
+        <button class="btn-action btn-hd" onclick="downloadCurrent('hd')" data-i18n="dlHD">✨ Télécharger HD</button>
+        <button class="btn-action btn-wall" onclick="openWallpaperPreview()" data-i18n="setWallpaper">📱 Tester en Fond d'écran</button>
+        <button class="btn-action btn-fav-modal" id="modalFavBtn" onclick="toggleFavoriteCurrent()">❤️ Ajouter aux favoris</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- SIMULATEUR FOND D'ÉCRAN TÉLÉPHONE -->
+  <div class="wallpaper-sim" id="wallpaperSim">
+    <div style="text-align:center;">
+      <div class="lock-clock" id="simClock">12:30</div>
+      <div class="lock-date" id="simDate"></div>
+    </div>
+    <div class="wall-tip">
+      <p style="margin-bottom:10px;" data-i18n="wallTip">Télécharge l'image puis ouvre ta Galerie > 'Définir comme fond d'écran'.</p>
+      <button class="btn-action btn-dl" onclick="downloadCurrent('hd')" style="margin-right:8px;" data-i18n="dlHD">✨ Télécharger HD</button>
+      <button class="btn-action" onclick="closeWallpaperPreview()" style="background:#ef4444; color:white;">Fermer</button>
+    </div>
+  </div>
+
+  <script>
+    const translations = {
+      fr: {
+        settings: "Paramètres", searchPlaceholder: "Chercher (FR, IT, EN, ES, JA)...", searchBtn: "Chercher",
+        tagDog: "🐶 Chien", tagCat: "🐱 Chat", tagNature: "🌿 Nature", tagSpace: "🚀 Espace", tagFootball: "⚽ Football", tagManga: "🎌 Manga", tagCars: "🏎️ Voiture",
+        catAll: "1. Tous", catReal: "2. Image réelle", catDraw: "3. Dessin", portraitFilter: "📱 Format Téléphone",
+        loadMore: "➕ Charger 20 images de plus", settingsTitle: "⚙️ Paramètres", langLabel: "🌍 Langue", themeLabel: "🎨 Apparence",
+        darkOn: "☀️ Passer en Mode Clair", darkOff: "🌙 Activer le Mode Sombre",
+        dlNormal: "⬇️ Télécharger (Normal)", dlHD: "✨ Télécharger HD", setWallpaper: "📱 Tester en Fond d'écran",
+        wallTip: "Télécharge l'image puis ouvre ta Galerie > 'Définir comme fond d'écran'.",
+        noFavs: "Aucun favori enregistré pour le moment.", loading: "Recherche d'images précises...",
+        noResults: "Aucune image trouvée pour cette recherche. Essaie un autre mot !"
+      },
+      it: {
+        settings: "Impostazioni", searchPlaceholder: "Cerca (IT, FR, EN, ES, JA)...", searchBtn: "Cerca",
+        tagDog: "🐶 Cane", tagCat: "🐱 Gatto", tagNature: "🌿 Natura", tagSpace: "🚀 Spazio", tagFootball: "⚽ Calcio", tagManga: "🎌 Manga", tagCars: "🏎️ Auto",
+        catAll: "1. Tutti", catReal: "2. Foto reale", catDraw: "3. Disegno", portraitFilter: "📱 Formato Telefono",
+        loadMore: "➕ Carica altre 20 immagini", settingsTitle: "⚙️ Impostazioni", langLabel: "🌍 Lingua", themeLabel: "🎨 Aspetto",
+        darkOn: "☀️ Modalità Chiara", darkOff: "🌙 Modalità Scura",
+        dlNormal: "⬇️ Scarica (Normale)", dlHD: "✨ Scarica HD", setWallpaper: "📱 Anteprima Sfondo",
+        wallTip: "Scarica l'immagine, poi apri la Galleria > 'Imposta come sfondo'.",
+        noFavs: "Nessun preferito salvato.", loading: "Ricerca immagini...",
+        noResults: "Nessuna immagine trovata. Prova con un'altra parola!"
+      },
+      "en-GB": {
+        settings: "Settings", searchPlaceholder: "Search (EN, FR, IT, ES, JA)...", searchBtn: "Search",
+        tagDog: "🐶 Dog", tagCat: "🐱 Cat", tagNature: "🌿 Nature", tagSpace: "🚀 Space", tagFootball: "⚽ Football", tagManga: "🎌 Manga", tagCars: "🏎️ Car",
+        catAll: "1. All", catReal: "2. Real Photo", catDraw: "3. Drawing", portraitFilter: "📱 Phone Format",
+        loadMore: "➕ Load 20 more images", settingsTitle: "⚙️ Settings", langLabel: "🌍 Language", themeLabel: "🎨 Appearance",
+        darkOn: "☀️ Light Mode", darkOff: "🌙 Dark Mode",
+        dlNormal: "⬇️ Download (Standard)", dlHD: "✨ Download HD", setWallpaper: "📱 Wallpaper Preview",
+        wallTip: "Download the image, then open Gallery > 'Set as wallpaper'.",
+        noFavs: "No favourites saved yet.", loading: "Searching images...",
+        noResults: "No images found. Try another word!"
+      },
+      "en-US": {
+        settings: "Settings", searchPlaceholder: "Search (EN, FR, IT, ES, JA)...", searchBtn: "Search",
+        tagDog: "🐶 Dog", tagCat: "🐱 Cat", tagNature: "🌿 Nature", tagSpace: "🚀 Space", tagFootball: "⚽ Soccer", tagManga: "🎌 Anime", tagCars: "🏎️ Car",
+        catAll: "1. All", catReal: "2. Real Photo", catDraw: "3. Drawing", portraitFilter: "📱 Phone Format",
+        loadMore: "➕ Load 20 more images", settingsTitle: "⚙️ Settings", langLabel: "🌍 Language", themeLabel: "🎨 Appearance",
+        darkOn: "☀️ Light Mode", darkOff: "🌙 Dark Mode",
+        dlNormal: "⬇️ Download (Standard)", dlHD: "✨ Download HD", setWallpaper: "📱 Wallpaper Preview",
+        wallTip: "Download the image, then open Photos > 'Use as Wallpaper'.",
+        noFavs: "No favorites saved yet.", loading: "Searching images...",
+        noResults: "No images found. Try another word!"
+      },
+      es: {
+        settings: "Ajustes", searchPlaceholder: "Buscar (ES, FR, IT, EN, JA)...", searchBtn: "Buscar",
+        tagDog: "🐶 Perro", tagCat: "🐱 Gato", tagNature: "🌿 Naturaleza", tagSpace: "🚀 Espacio", tagFootball: "⚽ Fútbol", tagManga: "🎌 Manga", tagCars: "🏎️ Coche",
+        catAll: "1. Todos", catReal: "2. Foto real", catDraw: "3. Dibujo", portraitFilter: "📱 Formato Móvil",
+        loadMore: "➕ Cargar 20 imágenes más", settingsTitle: "⚙️ Ajustes", langLabel: "🌍 Idioma", themeLabel: "🎨 Apariencia",
+        darkOn: "☀️ Modo Claro", darkOff: "🌙 Modo Oscuro",
+        dlNormal: "⬇️ Descargar (Normal)", dlHD: "✨ Descargar HD", setWallpaper: "📱 Vista Fondo Pantalla",
+        wallTip: "Descarga la imagen y abre tu Galería > 'Establecer como fondo'.",
+        noFavs: "No hay favoritos guardados.", loading: "Buscando imágenes...",
+        noResults: "No se encontraron imágenes. ¡Prueba otra palabra!"
+      },
+      ja: {
+        settings: "設定", searchPlaceholder: "検索（日・仏・伊・英・西）...", searchBtn: "検索",
+        tagDog: "🐶 犬", tagCat: "🐱 猫", tagNature: "🌿 自然", tagSpace: "🚀 宇宙", tagFootball: "⚽ サッカー", tagManga: "🎌 漫画", tagCars: "🏎️ 車",
+        catAll: "1. すべて", catReal: "2. 実写", catDraw: "3. イラスト", portraitFilter: "📱 スマホ縦画面",
+        loadMore: "➕ さらに20枚読み込む", settingsTitle: "⚙️ 設定", langLabel: "🌍 言語", themeLabel: "🎨 テーマ",
+        darkOn: "☀️ ライトモード", darkOff: "🌙 ダークモード",
+        dlNormal: "⬇️ ダウンロード (通常)", dlHD: "✨ 高画質 HD", setWallpaper: "📱 壁紙プレビュー",
+        wallTip: "画像を保存後、写真アプリから「壁紙に設定」を選んでください。",
+        noFavs: "お気に入りはまだありません。", loading: "画像を検索中...",
+        noResults: "画像が見つかりませんでした。別の言葉をお試しください。"
+      }
+    };
+
+    const multiLangDict = {
+      nature: "nature", natura: "nature", naturaleza: "nature", 自然: "nature",
+      montagne: "mountain", montagna: "mountain", mountain: "mountain", montaña: "mountain", 山: "mountain",
+      mer: "sea", mare: "sea", sea: "sea", ocean: "ocean", mar: "sea", 海: "sea",
+      foret: "forest", forêt: "forest", foresta: "forest", forest: "forest", bosque: "forest", 森: "forest",
+      fleur: "flower", fiore: "flower", flower: "flower", flor: "flower", 花: "flower",
+      espace: "space", spazio: "space", space: "space", 宇宙: "space",
+      lune: "moon", luna: "moon", moon: "moon", 月: "moon",
+      etoile: "stars", étoiles: "stars", stelle: "stars", stars: "stars", estrellas: "stars", 星: "stars",
+      football: "football", foot: "football", calcio: "soccer", soccer: "soccer", fútbol: "soccer", サッカー: "soccer",
+      manga: "anime", anime: "anime", dessin: "drawing", disegno: "drawing", drawing: "drawing", dibujo: "drawing", イラスト: "illustration",
+      voiture: "car", auto: "car", macchina: "car", car: "car", coche: "car", 車: "car",
+      chat: "cat", gatto: "cat", cat: "cat", gato: "cat", 猫: "cat",
+      chien: "dog", cane: "dog", dog: "dog", perro: "dog", 犬: "dog",
+      lion: "lion", leone: "lion", ライオン: "lion",
+      renard: "fox", volpe: "fox", fox: "fox", zorro: "fox", 狐: "fox",
+      animaux: "animals", animali: "animals", animals: "animals", animales: "animals", 動物: "animals"
+    };
+
+    let currentLang = localStorage.getItem('pf_lang') || 'fr';
+    let isDark = localStorage.getItem('pf_dark') === 'true';
+    let apiKey = localStorage.getItem('pf_apikey') || '';
+    let favorites = JSON.parse(localStorage.getItem('pf_favs') || '[]');
+
+    let currentQuery = 'dog';
+    let currentCategory = 'all';
+    let isPortrait = false;
+    let currentPage = 1;
+    let showingFavs = false;
+    let currentImages = [];
+    let selectedImage = null;
+
+    window.onload = () => {
+      document.getElementById('langSelect').value = currentLang;
+      document.getElementById('apiKeyInput').value = apiKey;
+      if (isDark) document.body.classList.add('dark');
+      updateFavCount();
+      applyTranslations();
+      fetchImages();
+    };
+
+    function applyTranslations() {
+      const t = translations[currentLang] || translations['fr'];
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        const key = el.getAttribute('data-i18n');
+        if (t[key]) el.textContent = t[key];
+      });
+      document.querySelectorAll('[data-i18n-placeholder]').forEach(el => {
+        const key = el.getAttribute('data-i18n-placeholder');
+        if (t[key]) el.placeholder = t[key];
+      });
+      document.getElementById('darkModeBtn').textContent = isDark ? t.darkOn : t.darkOff;
+      document.getElementById('simDate').textContent = new Date().toLocaleDateString(currentLang, { weekday: 'long', day: 'numeric', month: 'long' });
+    }
+
+    function changeLanguage(lang) {
+      currentLang = lang;
+      localStorage.setItem('pf_lang', lang);
+      applyTranslations();
+      if (!showingFavs) fetchImages();
+    }
+
+    function toggleDarkMode() {
+      isDark = !isDark;
+      document.body.classList.toggle('dark', isDark);
+      localStorage.setItem('pf_dark', isDark);
+      applyTranslations();
+    }
+
+    function saveApiKey(val) {
+      apiKey = val.trim();
+      localStorage.setItem('pf_apikey', apiKey);
+      newSearch();
+    }
+
+    function normalizeTerm(raw) {
+      const clean = raw.toLowerCase().trim();
+      const noAccent = clean.normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+      return multiLangDict[clean] || multiLangDict[noAccent] || raw.trim();
+    }
+
+    async function translateToEnglishIfNeeded(text) {
+      const mapped = normalizeTerm(text);
+      if (mapped !== text.trim()) return mapped;
+      try {
+        const res = await fetch(`https://api.mymemory.translated.net/get?q=${encodeURIComponent(text)}&langpair=autodetect|en`);
+        const data = await res.json();
+        const translated = data?.responseData?.translatedText;
+        if (translated && translated.toLowerCase() !== text.toLowerCase()) {
+          return translated;
+        }
+      } catch (e) {}
+      return text;
+    }
+
+    function quickSearch(term) {
+      document.getElementById('searchInput').value = term;
+      newSearch();
+    }
+
+    function newSearch() {
+      showingFavs = false;
+      document.getElementById('btnFavTab').classList.remove('active');
+      const val = document.getElementById('searchInput').value.trim();
+      currentQuery = val || 'dog';
+      currentPage = 1;
+      currentImages = [];
+      fetchImages();
+    }
+
+    function setCategory(cat, btn) {
+      showingFavs = false;
+      document.getElementById('btnFavTab').classList.remove('active');
+      document.querySelectorAll('.filters .filter-btn').forEach(b => {
+        if (b.id !== 'btnPortrait') b.classList.remove('active');
+      });
+      btn.classList.add('active');
+      currentCategory = cat;
+      currentPage = 1;
+      currentImages = [];
+      fetchImages();
+    }
+
+    function togglePortrait(btn) {
+      isPortrait = !isPortrait;
+      btn.classList.toggle('active', isPortrait);
+      currentPage = 1;
+      currentImages = [];
+      fetchImages();
+    }
+
+    function loadMore() {
+      currentPage++;
+      fetchImages(true);
+    }
+
+    async function fetchFromOpenverse(queryTerm, page) {
+      let url = `https://api.openverse.org/v1/images/?q=${encodeURIComponent(queryTerm)}&page_size=20&page=${page}&mature=false`;
+      if (currentCategory === 'photo') url += '&category=photograph';
+      else if (currentCategory === 'illustration') url += '&category=illustration';
+      if (isPortrait) url += '&aspect_ratio=tall';
+
+      const res = await fetch(url);
+      if (!res.ok) return [];
+      const data = await res.json();
+      if (!data.results) return [];
+
+      return data.results.map((item, idx) => ({
+        id: item.id || `ov_${page}_${idx}`,
+        webformatURL: item.thumbnail || item.url,
+        largeImageURL: item.url || item.thumbnail,
+        tags: item.title || queryTerm
+      }));
+    }
+
+    async function fetchFromWikimedia(queryTerm, page) {
+      let searchStr = `intitle:${queryTerm}`;
+      if (currentCategory === 'illustration') searchStr += ' illustration';
+
+      const offset = (page - 1) * 25;
+      const url = `https://commons.wikimedia.org/w/api.php?action=query&generator=search&gsrsearch=filetype:bitmap|drawing ${encodeURIComponent(searchStr)}&gsrnamespace=6&gsrlimit=30&gsroffset=${offset}&prop=imageinfo&iiprop=url|size&iiurlwidth=600&format=json&origin=*`;
+
+      const res = await fetch(url);
+      const data = await res.json();
+      if (!data.query || !data.query.pages) return [];
+
+      const pages = Object.values(data.query.pages);
+      const results = [];
+
+      for (const p of pages) {
+        const info = p.imageinfo && p.imageinfo[0];
+        if (!info || !info.thumburl) continue;
+        if (isPortrait && info.height <= info.width) continue;
+
+        results.push({
+          id: p.pageid,
+          webformatURL: info.thumburl,
+          largeImageURL: info.url || info.thumburl,
+          tags: p.title.replace('File:', '').replace(/\.[^/.]+$/, '')
+        });
+        if (results.length >= 20) break;
+      }
+      return results;
+    }
+
+    async function fetchImages(append = false) {
+      const gallery = document.getElementById('gallery');
+      const statusMsg = document.getElementById('statusMsg');
+      const t = translations[currentLang] || translations['fr'];
+
+      if (!append) {
+        gallery.innerHTML = '';
+        statusMsg.textContent = t.loading;
+        statusMsg.style.display = 'block';
+      }
+
+      const translatedQuery = await translateToEnglishIfNeeded(currentQuery);
+
+      if (apiKey) {
+        const langCode = currentLang.split('-')[0];
+        const orientation = isPortrait ? 'vertical' : 'all';
+        try {
+          let url = `https://pixabay.com/api/?key=${apiKey}&q=${encodeURIComponent(currentQuery)}&image_type=${currentCategory}&orientation=${orientation}&lang=${langCode}&per_page=20&page=${currentPage}&safesearch=true`;
+          let res = await fetch(url);
+          let data = await res.json();
+
+          if ((!data.hits || data.hits.length === 0) && translatedQuery.toLowerCase() !== currentQuery.toLowerCase()) {
+            url = `https://pixabay.com/api/?key=${apiKey}&q=${encodeURIComponent(translatedQuery)}&image_type=${currentCategory}&orientation=${orientation}&lang=en&per_page=20&page=${currentPage}&safesearch=true`;
+            res = await fetch(url);
+            data = await res.json();
+          }
+
+          statusMsg.style.display = 'none';
+          if (data.hits && data.hits.length > 0) {
+            currentImages = append ? [...currentImages, ...data.hits] : data.hits;
+            renderGallery(currentImages);
+            document.getElementById('loadMoreWrap').style.display = 'block';
+            return;
+          }
+        } catch (e) {}
+      }
+
+      try {
+        let hits = await fetchFromOpenverse(translatedQuery, currentPage);
+        if (hits.length === 0) {
+          hits = await fetchFromWikimedia(translatedQuery, currentPage);
+        }
+
+        statusMsg.style.display = 'none';
+        if (hits.length > 0) {
+          currentImages = append ? [...currentImages, ...hits] : hits;
+          renderGallery(currentImages);
+          document.getElementById('loadMoreWrap').style.display = 'block';
+        } else {
+          if (!append) statusMsg.textContent = t.noResults;
+          statusMsg.style.display = 'block';
+          document.getElementById('loadMoreWrap').style.display = 'none';
+        }
+      } catch (err) {
+        statusMsg.textContent = t.noResults;
+        statusMsg.style.display = 'block';
+      }
+    }
+
+    function renderGallery(list) {
+      const gallery = document.getElementById('gallery');
+      gallery.innerHTML = '';
+
+      list.forEach(img => {
+        const isFav = favorites.some(f => String(f.id) === String(img.id));
+        const card = document.createElement('div');
+        card.className = 'card';
+        card.innerHTML = `
+          <img src="${img.webformatURL}" alt="${img.tags}" loading="lazy" onclick="openImageModal('${img.id}')" onerror="this.parentElement.style.display='none'">
+          <button class="fav-badge" onclick="event.stopPropagation(); toggleFavorite('${img.id}')">
+            ${isFav ? '❤️' : '🤍'}
+          </button>
+        `;
+        gallery.appendChild(card);
+      });
+    }
+
+    function toggleFavorite(id) {
+      const idx = favorites.findIndex(f => String(f.id) === String(id));
+      if (idx > -1) {
+        favorites.splice(idx, 1);
+      } else {
+        const imgObj = currentImages.find(i => String(i.id) === String(id));
+        if (imgObj) favorites.push(imgObj);
+      }
+      localStorage.setItem('pf_favs', JSON.stringify(favorites));
+      updateFavCount();
+      if (showingFavs) renderFavorites();
+      else renderGallery(currentImages);
+      if (selectedImage && String(selectedImage.id) === String(id)) updateModalFavButton();
+    }
+
+    function updateFavCount() {
+      document.getElementById('favCount').textContent = favorites.length;
+    }
+
+    function toggleFavView() {
+      showingFavs = !showingFavs;
+      document.getElementById('btnFavTab').classList.toggle('active', showingFavs);
+      if (showingFavs) renderFavorites();
+      else fetchImages();
+    }
+
+    function renderFavorites() {
+      const t = translations[currentLang] || translations['fr'];
+      const statusMsg = document.getElementById('statusMsg');
+      document.getElementById('loadMoreWrap').style.display = 'none';
+      if (favorites.length === 0) {
+        document.getElementById('gallery').innerHTML = '';
+        statusMsg.textContent = t.noFavs;
+        statusMsg.style.display = 'block';
+      } else {
+        statusMsg.style.display = 'none';
+        renderGallery(favorites);
+      }
+    }
+
+    function openImageModal(id) {
+      const pool = showingFavs ? favorites : currentImages;
+      selectedImage = pool.find(i => String(i.id) === String(id));
+      if (!selectedImage) return;
+
+      document.getElementById('modalImg').src = selectedImage.largeImageURL || selectedImage.webformatURL;
+      document.getElementById('modalTags').textContent = selectedImage.tags || 'Image';
+      updateModalFavButton();
+      document.getElementById('imageModal').classList.add('open');
+    }
+
+    function closeImageModal() {
+      document.getElementById('imageModal').classList.remove('open');
+    }
+
+    function updateModalFavButton() {
+      if (!selectedImage) return;
+      const isFav = favorites.some(f => String(f.id) === String(selectedImage.id));
+      document.getElementById('modalFavBtn').textContent = isFav ? '💔 Retirer des favoris' : '❤️ Ajouter aux favoris';
+    }
+
+    function toggleFavoriteCurrent() {
+      if (selectedImage) toggleFavorite(selectedImage.id);
+    }
+
+    async function downloadCurrent(quality) {
+      if (!selectedImage) return;
+      const url = quality === 'hd' ? (selectedImage.largeImageURL || selectedImage.webformatURL) : selectedImage.webformatURL;
+      try {
+        const response = await fetch(url);
+        const blob = await response.blob();
+        const blobUrl = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = blobUrl;
+        a.download = `PixelFind-${selectedImage.id}-${quality}.jpg`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(blobUrl);
+      } catch (e) {
+        window.open(url, '_blank');
+      }
+    }
+
+    function openWallpaperPreview() {
+      if (!selectedImage) return;
+      const sim = document.getElementById('wallpaperSim');
+      sim.style.backgroundImage = `url('${selectedImage.largeImageURL || selectedImage.webformatURL}')`;
+      const now = new Date();
+      document.getElementById('simClock').textContent = now.getHours().toString().padStart(2,'0') + ':' + now.getMinutes().toString().padStart(2,'0');
+      sim.classList.add('open');
+    }
+
+    function closeWallpaperPreview() {
+      document.getElementById('wallpaperSim').classList.remove('open');
+    }
+
+    function openSettings() { document.getElementById('settingsModal').classList.add('open'); }
+    function closeSettings() { document.getElementById('settingsModal').classList.remove('open'); }
+  </script>
+
+  <!-- CONNEXION GOOGLE (FIREBASE) -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import {
+      getAuth,
+      GoogleAuthProvider,
+      signInWithPopup,
+      signOut,
+      onAuthStateChanged
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyDtxGj1tEpZPc0dRB0y0v2ro28fgwEQ93E",
+      authDomain: "pixelfind-1d9de.firebaseapp.com",
+      projectId: "pixelfind-1d9de",
+      storageBucket: "pixelfind-1d9de.firebasestorage.app"
+    };
+
+    const btnLogin = document.getElementById("btnGoogleLogin");
+    const btnLogout = document.getElementById("btnGoogleLogout");
+    const userBox = document.getElementById("googleUserBox");
+    const avatarEl = document.getElementById("googleAvatar");
+    const nameEl = document.getElementById("googleName");
+
+    if (firebaseConfig.apiKey !== "TA_CLE_FIREBASE_API") {
+      const app = initializeApp(firebaseConfig);
+      const auth = getAuth(app);
+      const provider = new GoogleAuthProvider();
+
+      btnLogin.addEventListener("click", async () => {
+        try {
+          await signInWithPopup(auth, provider);
+        } catch (err) {
+          alert("Connexion Google impossible ici : vérifie que ton site est publié en HTTPS et que le domaine est autorisé dans Firebase.");
+        }
+      });
+
+      btnLogout.addEventListener("click", async () => {
+        await signOut(auth);
+      });
+
+      onAuthStateChanged(auth, (user) => {
+        if (user) {
+          btnLogin.style.display = "none";
+          userBox.style.display = "flex";
+          nameEl.textContent = user.displayName || user.email;
+          if (user.photoURL) avatarEl.src = user.photoURL;
+        } else {
+          btnLogin.style.display = "flex";
+          userBox.style.display = "none";
+          avatarEl.src = "";
+          nameEl.textContent = "";
+        }
+      });
+    } else {
+      btnLogin.addEventListener("click", () => {
+        alert("Pour activer le bouton Google, remplace les informations firebaseConfig tout en bas de index.html par celles de ton projet Firebase, puis publie ton site en HTTPS.");
+      });
+    }
+  </script>
+</body>
+</html>
