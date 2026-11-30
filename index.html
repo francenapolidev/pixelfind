@@ -38,7 +38,7 @@
       background-color: var(--bg);
       color: var(--text);
       transition: background-color 0.3s, color 0.3s;
-      padding-bottom: 95px;
+      padding-bottom: 110px;
     }
 
     header {
@@ -84,7 +84,7 @@
       padding: 8px 12px;
       border-radius: 10px;
       cursor: pointer;
-      font-size: 0.95rem;
+      font-size: 0.92rem;
       display: flex;
       align-items: center;
       gap: 5px;
@@ -95,6 +95,12 @@
       background: var(--primary);
       color: #fff;
       border-color: var(--primary);
+    }
+
+    .icon-btn.add-photo-btn {
+      background: #10b981;
+      color: #ffffff;
+      border-color: #10b981;
     }
 
     .search-box {
@@ -211,6 +217,18 @@
 
     .card:hover img { transform: scale(1.03); }
 
+    .community-tag {
+      position: absolute;
+      bottom: 8px;
+      left: 8px;
+      background: rgba(16, 185, 129, 0.9);
+      color: #fff;
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 8px;
+    }
+
     .fav-badge, .select-badge {
       position: absolute;
       top: 8px;
@@ -252,7 +270,7 @@
       left: 50%;
       transform: translateX(-50%);
       width: calc(100% - 24px);
-      max-width: 760px;
+      max-width: 860px;
       background: var(--surface);
       border: 1px solid var(--border);
       box-shadow: 0 10px 28px rgba(0, 0, 0, 0.28);
@@ -271,22 +289,59 @@
     .sel-thumbs {
       display: flex;
       align-items: center;
-      gap: 6px;
+      gap: 8px;
       flex-wrap: wrap;
     }
 
+    .sel-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      background: var(--bg);
+      padding: 4px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+    }
+
     .sel-thumb {
-      width: 38px;
-      height: 38px;
-      border-radius: 8px;
+      width: 42px;
+      height: 42px;
+      border-radius: 7px;
       object-fit: cover;
       border: 2px solid var(--primary);
+    }
+
+    .sel-item-btns {
+      display: flex;
+      gap: 3px;
+    }
+
+    .mini-btn {
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 5px;
+      padding: 1px 5px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .mini-btn:disabled {
+      opacity: 0.35;
+      cursor: default;
+    }
+
+    .mini-btn.del {
+      color: #ef4444;
     }
 
     .sel-actions {
       display: flex;
       gap: 8px;
       flex-wrap: wrap;
+      align-items: center;
     }
 
     .modal-overlay {
@@ -308,7 +363,7 @@
       color: var(--text);
       border-radius: 16px;
       width: 100%;
-      max-width: 500px;
+      max-width: 520px;
       max-height: 90vh;
       overflow-y: auto;
       padding: 20px;
@@ -338,28 +393,33 @@
     }
 
     .setting-row {
-      margin-bottom: 18px;
+      margin-bottom: 16px;
     }
 
     .setting-row label {
       display: block;
       font-weight: 600;
-      margin-bottom: 8px;
+      margin-bottom: 6px;
     }
 
-    .setting-row select, .setting-row input[type="text"] {
+    .setting-row select, .setting-row input[type="text"], .collage-controls select {
       width: 100%;
       padding: 10px;
       border-radius: 10px;
       border: 1px solid var(--border);
       background: var(--bg);
       color: var(--text);
-      font-size: 1rem;
+      font-size: 0.95rem;
+    }
+
+    .collage-controls select {
+      width: auto;
+      padding: 6px 10px;
     }
 
     .preview-img {
       width: 100%;
-      max-height: 55vh;
+      max-height: 50vh;
       object-fit: contain;
       border-radius: 10px;
       background: #000;
@@ -385,8 +445,53 @@
     .btn-dl { background: var(--primary); color: white; }
     .btn-hd { background: #10b981; color: white; }
     .btn-wall { background: #8b5cf6; color: white; grid-column: span 2; }
+    .btn-copy { background: #64748b; color: white; grid-column: span 2; }
     .btn-fav-modal { background: var(--bg); color: var(--text); border: 1px solid var(--border); grid-column: span 2; }
     .btn-clear { background: #ef4444; color: white; }
+
+    /* Coda revisioni & Bot 120h */
+    .queue-card {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 12px;
+      display: flex;
+      gap: 12px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    .queue-card img {
+      width: 84px;
+      height: 84px;
+      object-fit: cover;
+      border-radius: 10px;
+      background: #000;
+    }
+
+    .queue-info {
+      flex: 1;
+      min-width: 180px;
+      font-size: 0.88rem;
+      line-height: 1.45;
+    }
+
+    .queue-btns {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .bot-box {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 0.86rem;
+      margin-bottom: 14px;
+      line-height: 1.45;
+    }
 
     /* Griglia Confronto fino a 5 immagini */
     .compare-grid {
@@ -454,6 +559,17 @@
       margin-bottom: 14px;
     }
 
+    .site-footer {
+      max-width: 1200px;
+      margin: 34px auto 0 auto;
+      padding: 16px 20px;
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 0.82rem;
+      line-height: 1.5;
+      border-top: 1px solid var(--border);
+    }
+
     .wallpaper-sim {
       position: fixed;
       inset: 0;
@@ -483,18 +599,18 @@
 </head>
 <body>
 
+  <!-- Input file nascosto che apre Esplora File quando premi "Aggiungi foto" -->
+  <input type="file" id="hiddenPhotoPicker" accept="image/*" style="display:none" onchange="handleSelectedPhotoFile(event)">
+
   <header>
     <div class="top-bar">
       <div class="logo">🖼️ PixelFind</div>
       <div class="top-actions">
+        <button class="icon-btn add-photo-btn" onclick="triggerAddPhoto()">➕ Aggiungi foto</button>
+        <!-- NASCOSTO AI VISITATORI: appare solo quando scrivi la tua email nella barra -->
+        <button class="icon-btn" id="btnQueueTab" style="display:none;" onclick="openQueueModal()">📥 Revisioni (<span id="queueCount">0</span>)</button>
         <button class="icon-btn" id="btnFavTab" onclick="toggleFavView()">❤️ <span id="favCount">0</span></button>
         <button class="icon-btn" onclick="openSettings()">⚙️ <span data-i18n="settings">Paramètres</span></button>
-        <button class="icon-btn" id="btnGoogleLogin">🔐 Google</button>
-        <div id="googleUserBox" style="display:none; align-items:center; gap:6px; font-size:0.85rem; font-weight:600;">
-          <img id="googleAvatar" src="" alt="Avatar" style="width:28px; height:28px; border-radius:50%; object-fit:cover;">
-          <span id="googleName"></span>
-          <button class="icon-btn" id="btnGoogleLogout" style="padding:4px 8px; font-size:0.75rem;">Déco</button>
-        </div>
       </div>
     </div>
 
@@ -502,6 +618,9 @@
       <input type="text" id="searchInput" data-i18n-placeholder="searchPlaceholder" placeholder="Chercher (FR, IT, EN, ES, JA)..." onkeypress="if(event.key==='Enter') newSearch()">
       <button onclick="newSearch()" data-i18n="searchBtn">Chercher</button>
     </div>
+
+    <!-- CRONOLOGIA RICERCHE RAPIDE -->
+    <div class="suggestions" id="historyBar" style="padding:8px 0 0 0;"></div>
   </header>
 
   <div class="suggestions" id="suggestionsBar">
@@ -519,6 +638,7 @@
     <button class="filter-btn" onclick="setCategory('photo', this)" data-i18n="catReal">2. Image réelle</button>
     <button class="filter-btn" onclick="setCategory('illustration', this)" data-i18n="catDraw">3. Dessin</button>
     <button class="filter-btn" id="btnPortrait" onclick="togglePortrait(this)" data-i18n="portraitFilter">📱 Format Téléphone</button>
+    <button class="filter-btn" id="btnCommunity" onclick="toggleCommunityView(this)">🌟 Foto Aggiunte (<span id="communityCount">0</span>)</button>
   </div>
 
   <div id="statusMsg" class="status-msg"></div>
@@ -528,14 +648,70 @@
     <button class="filter-btn" onclick="loadMore()" data-i18n="loadMore">➕ Charger 20 images de plus</button>
   </div>
 
+  <footer class="site-footer">
+    Le immagini provengono da fonti esterne (Openverse, Wikimedia Commons o Pixabay se configurata) o dai contributi approvati: verifica sempre i diritti e la licenza prima dell'uso.
+  </footer>
+
   <!-- BARRE FLOTTANTE CONFRONTO / COLLAGE (MAX 5) -->
   <div class="selection-bar" id="selectionBar">
     <div class="sel-thumbs" id="selThumbs"></div>
-    <div style="font-weight:700; font-size:0.9rem;" id="selCounter">0/5</div>
     <div class="sel-actions">
+      <span style="font-weight:700; font-size:0.9rem;" id="selCounter">0/5</span>
       <button class="btn-action btn-dl" onclick="openCompareModal()">⚖️ Confronta</button>
       <button class="btn-action btn-hd" onclick="openCollageModal()">🧩 Crea Collage</button>
-      <button class="btn-action btn-clear" onclick="clearSelection()">✕</button>
+      <button class="btn-action btn-clear" onclick="clearSelection()" title="Svuota selezione">✕</button>
+    </div>
+  </div>
+
+  <!-- MODALE AGGIUNGI FOTO (NOME + BOT VERIFICA + EMAIL 120H) -->
+  <div class="modal-overlay" id="addPhotoModal">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3>➕ Aggiungi foto al sito</h3>
+        <button class="close-btn" onclick="closeAddPhotoModal()">✕</button>
+      </div>
+
+      <img id="uploadPreviewImg" class="preview-img" src="" alt="Anteprima foto">
+
+      <div class="setting-row">
+        <label for="uploadPhotoName">✏️ Dai un nome a questa foto:</label>
+        <input type="text" id="uploadPhotoName" placeholder="Es. Tramonto sul mare, Gatto nero..." oninput="runBotCheck()">
+      </div>
+
+      <div class="setting-row">
+        <label for="uploadPhotoCat">📂 Categoria:</label>
+        <select id="uploadPhotoCat">
+          <option value="photo">Foto reale</option>
+          <option value="illustration">Disegno / Illustrazione</option>
+        </select>
+      </div>
+
+      <div class="bot-box" id="botCheckResult">
+        🤖 Bot di controllo pronto: inserisci un nome per verificare l'immagine.
+      </div>
+
+      <button class="btn-action btn-hd" style="width:100%;" id="submitPhotoBtn" onclick="submitPhotoToBot()">
+        📤 Invia al Bot per la verifica
+      </button>
+    </div>
+  </div>
+
+  <!-- MODALE REVISIONI & BOT TIMER 120 ORE (SOLO ADMIN) -->
+  <div class="modal-overlay" id="queueModal">
+    <div class="modal-box wide">
+      <div class="modal-header">
+        <h3>📥 Pannello Admin - Revisioni & Bot (Timer 120 ore)</h3>
+        <div style="display:flex; gap:8px; align-items:center;">
+          <button class="icon-btn" style="font-size:0.8rem; padding:5px 9px;" onclick="lockAdminMode()">🔒 Nascondi pannello</button>
+          <button class="close-btn" onclick="closeQueueModal()">✕</button>
+        </div>
+      </div>
+
+      <div class="bot-box">
+        🤖 <strong>Modalità Admin attiva:</strong> Ogni nuova foto inviata manda un'email con <strong>Accetta</strong> e <strong>Rifiuta</strong>. Se non rispondi entro <strong>120 ore (5 giorni)</strong>, il bot approva e pubblica automaticamente le foto che hanno superato il controllo.
+      </div>
+
+      <div id="queueList"></div>
     </div>
   </div>
 
@@ -587,6 +763,7 @@
       <div class="action-grid">
         <button class="btn-action btn-dl" onclick="downloadCurrent('normal')" data-i18n="dlNormal">⬇️ Télécharger (Normal)</button>
         <button class="btn-action btn-hd" onclick="downloadCurrent('hd')" data-i18n="dlHD">✨ Télécharger HD</button>
+        <button class="btn-action btn-copy" id="copyLinkBtn" onclick="copyCurrentImageLink()">🔗 Copia link immagine</button>
         <button class="btn-action btn-wall" onclick="openWallpaperPreview()" data-i18n="setWallpaper">📱 Tester en Fond d'écran</button>
         <button class="btn-action btn-fav-modal" id="modalFavBtn" onclick="toggleFavoriteCurrent()">❤️ Ajouter aux favoris</button>
       </div>
@@ -613,6 +790,14 @@
       </div>
 
       <div class="collage-controls">
+        <label>
+          Layout:
+          <select id="collageLayout" onchange="drawCollage()">
+            <option value="auto">Griglia automatica</option>
+            <option value="row">Tutto affiancato</option>
+            <option value="col">A colonna</option>
+          </select>
+        </label>
         <label>
           Bordo (px):
           <input type="range" id="collageGap" min="0" max="30" value="10" oninput="drawCollage()">
@@ -645,6 +830,8 @@
 
   <script>
     const MAX_SELECTION = 5;
+    const HOURS_120_MS = 120 * 60 * 60 * 1000;
+    const SECRET_ADMIN_EMAIL = 'francescodepietro2015@gmail.com';
 
     const translations = {
       fr: {
@@ -737,26 +924,367 @@
     let currentLang = localStorage.getItem('pf_lang') || 'fr';
     let isDark = localStorage.getItem('pf_dark') === 'true';
     let apiKey = localStorage.getItem('pf_apikey') || '';
+    let isAdminUnlocked = sessionStorage.getItem('pf_admin_unlocked') === 'true';
     let favorites = JSON.parse(localStorage.getItem('pf_favs') || '[]');
+    let searchHistory = JSON.parse(localStorage.getItem('pf_history') || '[]');
+    let pendingQueue = JSON.parse(localStorage.getItem('pf_pending_queue') || '[]');
+    let approvedCommunityPhotos = JSON.parse(localStorage.getItem('pf_community_photos') || '[]');
 
     let currentQuery = 'dog';
     let currentCategory = 'all';
     let isPortrait = false;
     let currentPage = 1;
     let showingFavs = false;
+    let showingCommunity = false;
     let currentImages = [];
     let selectedImage = null;
-    let selectedForTool = []; // max 5 immagini per Confronto / Collage
+    let selectedForTool = [];
+    let draftUploadData = null;
 
     window.onload = () => {
       document.getElementById('langSelect').value = currentLang;
       document.getElementById('apiKeyInput').value = apiKey;
       if (isDark) document.body.classList.add('dark');
+
+      updateAdminVisibility();
+      checkEmailActionFromUrl();
+      run120HourBotSweep();
       updateFavCount();
+      updateQueueAndCommunityBadges();
       updateSelectionBar();
+      renderSearchHistory();
       applyTranslations();
       fetchImages();
+
+      setInterval(run120HourBotSweep, 60000);
     };
+
+    function updateAdminVisibility() {
+      const btn = document.getElementById('btnQueueTab');
+      if (btn) {
+        btn.style.display = isAdminUnlocked ? 'flex' : 'none';
+      }
+    }
+
+    function unlockAdminMode() {
+      isAdminUnlocked = true;
+      sessionStorage.setItem('pf_admin_unlocked', 'true');
+      updateAdminVisibility();
+      openQueueModal();
+    }
+
+    function lockAdminMode() {
+      isAdminUnlocked = false;
+      sessionStorage.removeItem('pf_admin_unlocked');
+      updateAdminVisibility();
+      closeQueueModal();
+    }
+
+    /* CONTROLLO LINK ACCETTA / RIFIUTA ARRIVATO DALL'EMAIL */
+    function checkEmailActionFromUrl() {
+      const params = new URLSearchParams(window.location.search);
+      const action = params.get('botAction');
+      const id = params.get('photoId');
+      if (!action || !id) return;
+
+      isAdminUnlocked = true;
+      sessionStorage.setItem('pf_admin_unlocked', 'true');
+      updateAdminVisibility();
+
+      if (action === 'approve') {
+        approvePendingPhoto(id, true);
+        alert('✅ Foto approvata dal link email e aggiunta al sito!');
+      } else if (action === 'reject') {
+        rejectPendingPhoto(id, true);
+        alert('❌ Foto rifiutata dal link email.');
+      }
+      window.history.replaceState({}, document.title, window.location.pathname);
+    }
+
+    /* BOT AUTOMATICO: SE PASSANO 120 ORE APPROVA LE FOTO SICURE */
+    function run120HourBotSweep() {
+      const now = Date.now();
+      let changed = false;
+      const stillPending = [];
+
+      for (const item of pendingQueue) {
+        if (now - item.createdAt >= HOURS_120_MS) {
+          if (item.botSafe) {
+            approvedCommunityPhotos.unshift({
+              id: item.id,
+              webformatURL: item.dataUrl,
+              largeImageURL: item.dataUrl,
+              tags: item.name,
+              category: item.category,
+              isCommunity: true
+            });
+          }
+          changed = true;
+        } else {
+          stillPending.push(item);
+        }
+      }
+
+      if (changed) {
+        pendingQueue = stillPending;
+        localStorage.setItem('pf_pending_queue', JSON.stringify(pendingQueue));
+        localStorage.setItem('pf_community_photos', JSON.stringify(approvedCommunityPhotos));
+        updateQueueAndCommunityBadges();
+      }
+    }
+
+    function updateQueueAndCommunityBadges() {
+      document.getElementById('queueCount').textContent = pendingQueue.length;
+      document.getElementById('communityCount').textContent = approvedCommunityPhotos.length;
+    }
+
+    /* FLUSSO AGGIUNGI FOTO -> FINESTRA PC -> NOME -> BOT -> EMAIL + 120H */
+    function triggerAddPhoto() {
+      document.getElementById('hiddenPhotoPicker').value = '';
+      document.getElementById('hiddenPhotoPicker').click();
+    }
+
+    function handleSelectedPhotoFile(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+
+      if (!file.type.startsWith('image/')) {
+        alert('Seleziona un file immagine valido (JPG, PNG, WEBP).');
+        return;
+      }
+
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        const img = new Image();
+        img.onload = () => {
+          const canvas = document.createElement('canvas');
+          const maxDim = 900;
+          let w = img.width;
+          let h = img.height;
+          if (w > maxDim || h > maxDim) {
+            if (w > h) {
+              h = Math.round((h * maxDim) / w);
+              w = maxDim;
+            } else {
+              w = Math.round((w * maxDim) / h);
+              h = maxDim;
+            }
+          }
+          canvas.width = w;
+          canvas.height = h;
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(img, 0, 0, w, h);
+
+          draftUploadData = {
+            dataUrl: canvas.toDataURL('image/jpeg', 0.85),
+            width: w,
+            height: h,
+            fileName: file.name
+          };
+
+          document.getElementById('uploadPreviewImg').src = draftUploadData.dataUrl;
+          document.getElementById('uploadPhotoName').value = file.name.replace(/\.[^/.]+$/, '');
+          runBotCheck();
+          document.getElementById('addPhotoModal').classList.add('open');
+        };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function closeAddPhotoModal() {
+      document.getElementById('addPhotoModal').classList.remove('open');
+    }
+
+    function runBotCheck() {
+      const name = document.getElementById('uploadPhotoName').value.trim();
+      const box = document.getElementById('botCheckResult');
+      const blockedWords = ['nsfw', 'nude', 'nudity', 'porn', 'xxx', 'gore', 'blood', 'violence', 'weapon', 'drugs', 'hate', 'sesso', 'nudo', 'violenza'];
+
+      if (!name) {
+        box.innerHTML = '⚠️ <strong>Bot:</strong> Dai un nome alla foto prima di inviarla.';
+        return { safe: false, reason: 'Nome mancante' };
+      }
+
+      const lower = name.toLowerCase();
+      const foundBad = blockedWords.find(w => lower.includes(w));
+      if (foundBad) {
+        box.innerHTML = `🚫 <strong>Bot di sicurezza:</strong> Parola non consentita rilevata ("${foundBad}"). L'immagine non può essere approvata.`;
+        return { safe: false, reason: `Parola bloccata: ${foundBad}` };
+      }
+
+      if (draftUploadData && (draftUploadData.width < 100 || draftUploadData.height < 100)) {
+        box.innerHTML = '⚠️ <strong>Bot di sicurezza:</strong> Immagine troppo piccola (minimo 100x100 px).';
+        return { safe: false, reason: 'Risoluzione troppo bassa' };
+      }
+
+      box.innerHTML = '✅ <strong>Bot di sicurezza:</strong> Controllo superato! Nessuna anomalia rilevata. Verrà inviata per approvazione (timer 120 ore).';
+      return { safe: true, reason: 'OK' };
+    }
+
+    async function submitPhotoToBot() {
+      if (!draftUploadData) return;
+      const check = runBotCheck();
+      if (!check.safe) {
+        alert('Il bot ha bloccato l\'invio: ' + check.reason);
+        return;
+      }
+
+      const name = document.getElementById('uploadPhotoName').value.trim();
+      const category = document.getElementById('uploadPhotoCat').value;
+      const photoId = 'user_' + Date.now();
+      const now = Date.now();
+
+      const item = {
+        id: photoId,
+        name: name,
+        category: category,
+        dataUrl: draftUploadData.dataUrl,
+        createdAt: now,
+        botSafe: true
+      };
+
+      pendingQueue.unshift(item);
+      localStorage.setItem('pf_pending_queue', JSON.stringify(pendingQueue));
+      updateQueueAndCommunityBadges();
+
+      const baseUrl = window.location.origin + window.location.pathname;
+      const acceptLink = `${baseUrl}?botAction=approve&photoId=${encodeURIComponent(photoId)}`;
+      const rejectLink = `${baseUrl}?botAction=reject&photoId=${encodeURIComponent(photoId)}`;
+
+      const btn = document.getElementById('submitPhotoBtn');
+      btn.disabled = true;
+      btn.textContent = '⏳ Invio al Bot in corso...';
+
+      try {
+        await fetch(`https://formsubmit.co/ajax/${encodeURIComponent(SECRET_ADMIN_EMAIL)}`, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Accept': 'application/json'
+          },
+          body: JSON.stringify({
+            _subject: `PixelFind Bot - Nuova foto da verificare: ${name}`,
+            Nome_Foto: name,
+            Categoria: category,
+            Esito_Bot: 'Superato (nessuna anomalia rilevata)',
+            Regola_120_Ore: 'Se non rispondi entro 120 ore (5 giorni), il bot approverà automaticamente la foto.',
+            PULSANTE_ACCETTA: acceptLink,
+            PULSANTE_RIFIUTA: rejectLink
+          })
+        });
+      } catch (e) {}
+
+      btn.disabled = false;
+      btn.textContent = '📤 Invia al Bot per la verifica';
+      closeAddPhotoModal();
+
+      if (isAdminUnlocked) {
+        openQueueModal();
+      } else {
+        alert('✅ Foto inviata al Bot di verifica! Verrà controllata e pubblicata dopo la revisione (o automaticamente dopo 120 ore).');
+      }
+    }
+
+    function openQueueModal() {
+      if (!isAdminUnlocked) return;
+      run120HourBotSweep();
+      renderQueueModal();
+      document.getElementById('queueModal').classList.add('open');
+    }
+
+    function closeQueueModal() {
+      document.getElementById('queueModal').classList.remove('open');
+    }
+
+    function renderQueueModal() {
+      const list = document.getElementById('queueList');
+      if (pendingQueue.length === 0) {
+        list.innerHTML = '<p style="color:var(--text-muted); text-align:center; padding:20px;">Nessuna foto in attesa di revisione.</p>';
+        return;
+      }
+
+      list.innerHTML = pendingQueue.map(item => {
+        const elapsedMs = Date.now() - item.createdAt;
+        const leftMs = Math.max(0, HOURS_120_MS - elapsedMs);
+        const leftHours = (leftMs / (1000 * 60 * 60)).toFixed(1);
+        return `
+          <div class="queue-card">
+            <img src="${item.dataUrl}" alt="${item.name}">
+            <div class="queue-info">
+              <div><strong>Nome:</strong> ${item.name}</div>
+              <div><strong>Bot:</strong> ✅ Controllo superato</div>
+              <div><strong>Timer 120h:</strong> mancano <strong>${leftHours} ore</strong> all'azione automatica del bot</div>
+            </div>
+            <div class="queue-btns">
+              <button class="btn-action btn-hd" onclick="approvePendingPhoto('${item.id}')">✅ Accetta</button>
+              <button class="btn-action btn-clear" onclick="rejectPendingPhoto('${item.id}')">❌ Rifiuta</button>
+              <button class="btn-action btn-dl" onclick="simulate120Hours('${item.id}')" title="Simula il passaggio di 120 ore">⏩ Simula 120h</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function approvePendingPhoto(id, silent = false) {
+      const idx = pendingQueue.findIndex(i => i.id === id);
+      if (idx === -1) return;
+      const [item] = pendingQueue.splice(idx, 1);
+
+      approvedCommunityPhotos.unshift({
+        id: item.id,
+        webformatURL: item.dataUrl,
+        largeImageURL: item.dataUrl,
+        tags: item.name,
+        category: item.category,
+        isCommunity: true
+      });
+
+      localStorage.setItem('pf_pending_queue', JSON.stringify(pendingQueue));
+      localStorage.setItem('pf_community_photos', JSON.stringify(approvedCommunityPhotos));
+      updateQueueAndCommunityBadges();
+      renderQueueModal();
+      if (!silent) fetchImages();
+    }
+
+    function rejectPendingPhoto(id, silent = false) {
+      pendingQueue = pendingQueue.filter(i => i.id !== id);
+      localStorage.setItem('pf_pending_queue', JSON.stringify(pendingQueue));
+      updateQueueAndCommunityBadges();
+      renderQueueModal();
+      if (!silent) fetchImages();
+    }
+
+    function simulate120Hours(id) {
+      const item = pendingQueue.find(i => i.id === id);
+      if (!item) return;
+      item.createdAt = Date.now() - HOURS_120_MS - 1000;
+      run120HourBotSweep();
+      renderQueueModal();
+      fetchImages();
+      alert('🤖 Sono passate 120 ore: il bot ha verificato e aggiunto la foto al sito!');
+    }
+
+    function toggleCommunityView(btn) {
+      showingCommunity = !showingCommunity;
+      showingFavs = false;
+      document.getElementById('btnFavTab').classList.remove('active');
+      btn.classList.toggle('active', showingCommunity);
+      if (showingCommunity) {
+        document.getElementById('loadMoreWrap').style.display = 'none';
+        const statusMsg = document.getElementById('statusMsg');
+        if (approvedCommunityPhotos.length === 0) {
+          document.getElementById('gallery').innerHTML = '';
+          statusMsg.textContent = 'Nessuna foto aggiunta ancora. Usa "➕ Aggiungi foto" in alto!';
+          statusMsg.style.display = 'block';
+        } else {
+          statusMsg.style.display = 'none';
+          renderGallery(approvedCommunityPhotos);
+        }
+      } else {
+        fetchImages();
+      }
+    }
 
     function applyTranslations() {
       const t = translations[currentLang] || translations['fr'];
@@ -776,7 +1304,7 @@
       currentLang = lang;
       localStorage.setItem('pf_lang', lang);
       applyTranslations();
-      if (!showingFavs) fetchImages();
+      if (!showingFavs && !showingCommunity) fetchImages();
     }
 
     function toggleDarkMode() {
@@ -790,6 +1318,30 @@
       apiKey = val.trim();
       localStorage.setItem('pf_apikey', apiKey);
       newSearch();
+    }
+
+    /* CRONOLOGIA RICERCHE */
+    function saveSearchHistory(term) {
+      const clean = term.trim();
+      if (!clean || clean.toLowerCase() === SECRET_ADMIN_EMAIL.toLowerCase()) return;
+      searchHistory = [clean, ...searchHistory.filter(t => t.toLowerCase() !== clean.toLowerCase())].slice(0, 5);
+      localStorage.setItem('pf_history', JSON.stringify(searchHistory));
+      renderSearchHistory();
+    }
+
+    function renderSearchHistory() {
+      const bar = document.getElementById('historyBar');
+      if (!bar) return;
+      if (searchHistory.length === 0) {
+        bar.style.display = 'none';
+        bar.innerHTML = '';
+        return;
+      }
+      bar.style.display = 'flex';
+      bar.innerHTML = searchHistory.map(term => {
+        const safe = term.replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+        return `<button class="chip" onclick="quickSearch('${safe}')">🕒 ${term}</button>`;
+      }).join('');
     }
 
     function normalizeTerm(raw) {
@@ -818,10 +1370,22 @@
     }
 
     function newSearch() {
+      const inputEl = document.getElementById('searchInput');
+      const val = inputEl.value.trim();
+
+      /* SBLOCCO SEGRETO ADMIN TRAMITE EMAIL NELLA BARRA */
+      if (val.toLowerCase() === SECRET_ADMIN_EMAIL.toLowerCase()) {
+        inputEl.value = '';
+        unlockAdminMode();
+        return;
+      }
+
       showingFavs = false;
+      showingCommunity = false;
       document.getElementById('btnFavTab').classList.remove('active');
-      const val = document.getElementById('searchInput').value.trim();
+      document.getElementById('btnCommunity').classList.remove('active');
       currentQuery = val || 'dog';
+      if (val) saveSearchHistory(val);
       currentPage = 1;
       currentImages = [];
       fetchImages();
@@ -829,9 +1393,11 @@
 
     function setCategory(cat, btn) {
       showingFavs = false;
+      showingCommunity = false;
       document.getElementById('btnFavTab').classList.remove('active');
+      document.getElementById('btnCommunity').classList.remove('active');
       document.querySelectorAll('.filters .filter-btn').forEach(b => {
-        if (b.id !== 'btnPortrait') b.classList.remove('active');
+        if (b.id !== 'btnPortrait' && b.id !== 'btnCommunity') b.classList.remove('active');
       });
       btn.classList.add('active');
       currentCategory = cat;
@@ -902,6 +1468,15 @@
       return results;
     }
 
+    function getMatchingCommunityPhotos(queryTerm) {
+      const q = queryTerm.toLowerCase().trim();
+      return approvedCommunityPhotos.filter(p => {
+        const catOk = currentCategory === 'all' || p.category === currentCategory;
+        const nameOk = !q || (p.tags && p.tags.toLowerCase().includes(q));
+        return catOk && nameOk;
+      });
+    }
+
     async function fetchImages(append = false) {
       const gallery = document.getElementById('gallery');
       const statusMsg = document.getElementById('statusMsg');
@@ -913,6 +1488,7 @@
         statusMsg.style.display = 'block';
       }
 
+      const localMatches = !append ? getMatchingCommunityPhotos(currentQuery) : [];
       const translatedQuery = await translateToEnglishIfNeeded(currentQuery);
 
       if (apiKey) {
@@ -930,8 +1506,8 @@
           }
 
           statusMsg.style.display = 'none';
-          if (data.hits && data.hits.length > 0) {
-            currentImages = append ? [...currentImages, ...data.hits] : data.hits;
+          if ((data.hits && data.hits.length > 0) || localMatches.length > 0) {
+            currentImages = append ? [...currentImages, ...(data.hits || [])] : [...localMatches, ...(data.hits || [])];
             renderGallery(currentImages);
             document.getElementById('loadMoreWrap').style.display = 'block';
             return;
@@ -946,8 +1522,9 @@
         }
 
         statusMsg.style.display = 'none';
-        if (hits.length > 0) {
-          currentImages = append ? [...currentImages, ...hits] : hits;
+        const combined = append ? [...currentImages, ...hits] : [...localMatches, ...hits];
+        if (combined.length > 0) {
+          currentImages = combined;
           renderGallery(currentImages);
           document.getElementById('loadMoreWrap').style.display = 'block';
         } else {
@@ -956,8 +1533,14 @@
           document.getElementById('loadMoreWrap').style.display = 'none';
         }
       } catch (err) {
-        statusMsg.textContent = t.noResults;
-        statusMsg.style.display = 'block';
+        if (localMatches.length > 0) {
+          statusMsg.style.display = 'none';
+          currentImages = localMatches;
+          renderGallery(currentImages);
+        } else {
+          statusMsg.textContent = t.noResults;
+          statusMsg.style.display = 'block';
+        }
       }
     }
 
@@ -972,6 +1555,7 @@
         card.className = `card${isSel ? ' selected' : ''}`;
         card.innerHTML = `
           <img src="${img.webformatURL}" alt="${img.tags}" loading="lazy" onclick="openImageModal('${img.id}')" onerror="this.parentElement.style.display='none'">
+          ${img.isCommunity ? `<span class="community-tag">✨ ${img.tags}</span>` : ''}
           <button class="select-badge ${isSel ? 'active' : ''}" title="Confronta / Collage (max 5)" onclick="event.stopPropagation(); toggleSelectForTool('${img.id}')">
             ${isSel ? '✓' : '+'}
           </button>
@@ -993,19 +1577,36 @@
           alert(`Puoi selezionare al massimo ${MAX_SELECTION} immagini!`);
           return;
         }
-        const pool = [...currentImages, ...favorites];
+        const pool = [...currentImages, ...favorites, ...approvedCommunityPhotos];
         const imgObj = pool.find(i => String(i.id) === String(id));
         if (imgObj) selectedForTool.push(imgObj);
       }
       updateSelectionBar();
       if (showingFavs) renderFavorites();
+      else if (showingCommunity) renderGallery(approvedCommunityPhotos);
       else renderGallery(currentImages);
+    }
+
+    function moveSelectedImage(index, delta) {
+      const target = index + delta;
+      if (target < 0 || target >= selectedForTool.length) return;
+      const temp = selectedForTool[index];
+      selectedForTool[index] = selectedForTool[target];
+      selectedForTool[target] = temp;
+      updateSelectionBar();
+      if (document.getElementById('collageModal').classList.contains('open')) {
+        drawCollage();
+      }
+      if (document.getElementById('compareModal').classList.contains('open')) {
+        openCompareModal();
+      }
     }
 
     function clearSelection() {
       selectedForTool = [];
       updateSelectionBar();
       if (showingFavs) renderFavorites();
+      else if (showingCommunity) renderGallery(approvedCommunityPhotos);
       else renderGallery(currentImages);
     }
 
@@ -1021,8 +1622,15 @@
 
       bar.classList.add('open');
       counter.textContent = `${selectedForTool.length}/${MAX_SELECTION}`;
-      thumbs.innerHTML = selectedForTool.map(img => `
-        <img class="sel-thumb" src="${img.webformatURL}" alt="" onclick="toggleSelectForTool('${img.id}')" title="Clicca per rimuovere">
+      thumbs.innerHTML = selectedForTool.map((img, idx) => `
+        <div class="sel-item">
+          <img class="sel-thumb" src="${img.webformatURL}" alt="">
+          <div class="sel-item-btns">
+            <button class="mini-btn" onclick="moveSelectedImage(${idx}, -1)" ${idx === 0 ? 'disabled' : ''} title="Sposta prima">←</button>
+            <button class="mini-btn del" onclick="toggleSelectForTool('${img.id}')" title="Rimuovi">✕</button>
+            <button class="mini-btn" onclick="moveSelectedImage(${idx}, 1)" ${idx === selectedForTool.length - 1 ? 'disabled' : ''} title="Sposta dopo">→</button>
+          </div>
+        </div>
       `).join('');
     }
 
@@ -1067,6 +1675,7 @@
       const ctx = canvas.getContext('2d');
       const gap = parseInt(document.getElementById('collageGap').value, 10) || 0;
       const bg = document.getElementById('collageBg').value || '#ffffff';
+      const layout = document.getElementById('collageLayout')?.value || 'auto';
       const note = document.getElementById('collageNote');
       document.getElementById('collageGapVal').textContent = gap;
 
@@ -1081,7 +1690,19 @@
       const n = items.length;
       const boxes = [];
 
-      if (n === 2) {
+      if (layout === 'row') {
+        const w = (W - gap * (n + 1)) / n;
+        const h = H - gap * 2;
+        for (let i = 0; i < n; i++) {
+          boxes.push({ x: gap + i * (w + gap), y: gap, w, h });
+        }
+      } else if (layout === 'col') {
+        const w = W - gap * 2;
+        const h = (H - gap * (n + 1)) / n;
+        for (let i = 0; i < n; i++) {
+          boxes.push({ x: gap, y: gap + i * (h + gap), w, h });
+        }
+      } else if (n === 2) {
         const w = (W - gap * 3) / 2;
         const h = H - gap * 2;
         boxes.push({ x: gap, y: gap, w, h });
@@ -1101,7 +1722,6 @@
         boxes.push({ x: gap, y: gap * 2 + h, w, h });
         boxes.push({ x: gap * 2 + w, y: gap * 2 + h, w, h });
       } else {
-        // 5 immagini: 3 sopra, 2 sotto
         const rowH = (H - gap * 3) / 2;
         const topW = (W - gap * 4) / 3;
         const botW = (W - gap * 3) / 2;
@@ -1126,7 +1746,6 @@
           ctx.drawImage(img, sx, sy, sw, sh, box.x, box.y, box.w, box.h);
         };
         img.onerror = () => {
-          // Fallback senza crossOrigin per la sola anteprima visiva
           const fallback = new Image();
           fallback.onload = () => {
             const scale = Math.max(box.w / fallback.width, box.h / fallback.height);
@@ -1161,12 +1780,14 @@
       if (idx > -1) {
         favorites.splice(idx, 1);
       } else {
-        const imgObj = currentImages.find(i => String(i.id) === String(id));
+        const pool = [...currentImages, ...approvedCommunityPhotos];
+        const imgObj = pool.find(i => String(i.id) === String(id));
         if (imgObj) favorites.push(imgObj);
       }
       localStorage.setItem('pf_favs', JSON.stringify(favorites));
       updateFavCount();
       if (showingFavs) renderFavorites();
+      else if (showingCommunity) renderGallery(approvedCommunityPhotos);
       else renderGallery(currentImages);
       if (selectedImage && String(selectedImage.id) === String(id)) updateModalFavButton();
     }
@@ -1177,6 +1798,8 @@
 
     function toggleFavView() {
       showingFavs = !showingFavs;
+      showingCommunity = false;
+      document.getElementById('btnCommunity').classList.remove('active');
       document.getElementById('btnFavTab').classList.toggle('active', showingFavs);
       if (showingFavs) renderFavorites();
       else fetchImages();
@@ -1196,9 +1819,9 @@
       }
     }
 
-    /* MODALE IMMAGINE & DOWNLOAD */
+    /* MODALE IMMAGINE, COPIA LINK & DOWNLOAD */
     function openImageModal(id) {
-      const pool = showingFavs ? favorites : currentImages;
+      const pool = showingFavs ? favorites : (showingCommunity ? approvedCommunityPhotos : currentImages);
       selectedImage = pool.find(i => String(i.id) === String(id));
       if (!selectedImage) return;
 
@@ -1210,6 +1833,26 @@
 
     function closeImageModal() {
       document.getElementById('imageModal').classList.remove('open');
+    }
+
+    async function copyCurrentImageLink() {
+      if (!selectedImage) return;
+      const url = selectedImage.largeImageURL || selectedImage.webformatURL;
+      const btn = document.getElementById('copyLinkBtn');
+      try {
+        await navigator.clipboard.writeText(url);
+      } catch (e) {
+        const temp = document.createElement('input');
+        temp.value = url;
+        document.body.appendChild(temp);
+        temp.select();
+        document.execCommand('copy');
+        temp.remove();
+      }
+      if (btn) {
+        btn.textContent = '✅ Copiato!';
+        setTimeout(() => { btn.textContent = '🔗 Copia link immagine'; }, 1500);
+      }
     }
 
     function updateModalFavButton() {
@@ -1271,6 +1914,32 @@
     function closeSettings() {
       document.getElementById('settingsModal').classList.remove('open');
     }
+
+    /* SCORCIATOIE DA TASTIERA (PC) */
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        closeImageModal();
+        closeCompareModal();
+        closeCollageModal();
+        closeSettings();
+        closeWallpaperPreview();
+        closeAddPhotoModal();
+        closeQueueModal();
+        return;
+      }
+
+      if (document.getElementById('imageModal').classList.contains('open') && selectedImage) {
+        const pool = showingFavs ? favorites : (showingCommunity ? approvedCommunityPhotos : currentImages);
+        const idx = pool.findIndex(item => String(item.id) === String(selectedImage.id));
+        if (idx === -1) return;
+
+        if (e.key === 'ArrowRight' && idx < pool.length - 1) {
+          openImageModal(pool[idx + 1].id);
+        } else if (e.key === 'ArrowLeft' && idx > 0) {
+          openImageModal(pool[idx - 1].id);
+        }
+      }
+    });
   </script>
 </body>
 </html>
