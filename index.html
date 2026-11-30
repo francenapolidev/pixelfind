@@ -448,8 +448,15 @@
     .btn-copy { background: #64748b; color: white; grid-column: span 2; }
     .btn-fav-modal { background: var(--bg); color: var(--text); border: 1px solid var(--border); grid-column: span 2; }
     .btn-clear { background: #ef4444; color: white; }
+    .btn-delete-photo { background: #dc2626; color: white; grid-column: span 2; }
 
     /* Coda revisioni & Bot 120h */
+    .admin-section-title {
+      font-size: 0.95rem;
+      font-weight: 800;
+      margin: 14px 0 8px 0;
+    }
+
     .queue-card {
       background: var(--bg);
       border: 1px solid var(--border);
@@ -607,7 +614,7 @@
       <div class="logo">🖼️ PixelFind</div>
       <div class="top-actions">
         <button class="icon-btn add-photo-btn" onclick="triggerAddPhoto()">➕ Aggiungi foto</button>
-        <!-- NASCOSTO AI VISITATORI: appare solo quando scrivi la tua email nella barra -->
+        <!-- NASCOSTO AI VISITATORI: appare solo quando scrivi il codice admin nella barra -->
         <button class="icon-btn" id="btnQueueTab" style="display:none;" onclick="openQueueModal()">📥 Revisioni (<span id="queueCount">0</span>)</button>
         <button class="icon-btn" id="btnFavTab" onclick="toggleFavView()">❤️ <span id="favCount">0</span></button>
         <button class="icon-btn" onclick="openSettings()">⚙️ <span data-i18n="settings">Paramètres</span></button>
@@ -638,7 +645,6 @@
     <button class="filter-btn" onclick="setCategory('photo', this)" data-i18n="catReal">2. Image réelle</button>
     <button class="filter-btn" onclick="setCategory('illustration', this)" data-i18n="catDraw">3. Dessin</button>
     <button class="filter-btn" id="btnPortrait" onclick="togglePortrait(this)" data-i18n="portraitFilter">📱 Format Téléphone</button>
-    <button class="filter-btn" id="btnCommunity" onclick="toggleCommunityView(this)">🌟 Foto Aggiunte (<span id="communityCount">0</span>)</button>
   </div>
 
   <div id="statusMsg" class="status-msg"></div>
@@ -712,6 +718,7 @@
       </div>
 
       <div id="queueList"></div>
+      <div id="approvedList"></div>
     </div>
   </div>
 
@@ -766,6 +773,7 @@
         <button class="btn-action btn-copy" id="copyLinkBtn" onclick="copyCurrentImageLink()">🔗 Copia link immagine</button>
         <button class="btn-action btn-wall" onclick="openWallpaperPreview()" data-i18n="setWallpaper">📱 Tester en Fond d'écran</button>
         <button class="btn-action btn-fav-modal" id="modalFavBtn" onclick="toggleFavoriteCurrent()">❤️ Ajouter aux favoris</button>
+        <button class="btn-action btn-delete-photo" id="modalDeleteBtn" style="display:none;" onclick="deleteCurrentCommunityPhoto()">🗑️ Elimina foto dal sito</button>
       </div>
     </div>
   </div>
@@ -831,7 +839,8 @@
   <script>
     const MAX_SELECTION = 5;
     const HOURS_120_MS = 120 * 60 * 60 * 1000;
-    const SECRET_ADMIN_EMAIL = 'francescodepietro2015@gmail.com';
+    const ADMIN_EMAIL = 'francescodepietro2015@gmail.com';
+    const SECRET_ADMIN_CODE = 'Francesco.Napoli.15';
 
     const translations = {
       fr: {
@@ -935,7 +944,6 @@
     let isPortrait = false;
     let currentPage = 1;
     let showingFavs = false;
-    let showingCommunity = false;
     let currentImages = [];
     let selectedImage = null;
     let selectedForTool = [];
@@ -950,7 +958,7 @@
       checkEmailActionFromUrl();
       run120HourBotSweep();
       updateFavCount();
-      updateQueueAndCommunityBadges();
+      updateQueueBadge();
       updateSelectionBar();
       renderSearchHistory();
       applyTranslations();
@@ -1029,13 +1037,12 @@
         pendingQueue = stillPending;
         localStorage.setItem('pf_pending_queue', JSON.stringify(pendingQueue));
         localStorage.setItem('pf_community_photos', JSON.stringify(approvedCommunityPhotos));
-        updateQueueAndCommunityBadges();
+        updateQueueBadge();
       }
     }
 
-    function updateQueueAndCommunityBadges() {
+    function updateQueueBadge() {
       document.getElementById('queueCount').textContent = pendingQueue.length;
-      document.getElementById('communityCount').textContent = approvedCommunityPhotos.length;
     }
 
     /* FLUSSO AGGIUNGI FOTO -> FINESTRA PC -> NOME -> BOT -> EMAIL + 120H */
@@ -1146,7 +1153,7 @@
 
       pendingQueue.unshift(item);
       localStorage.setItem('pf_pending_queue', JSON.stringify(pendingQueue));
-      updateQueueAndCommunityBadges();
+      updateQueueBadge();
 
       const baseUrl = window.location.origin + window.location.pathname;
       const acceptLink = `${baseUrl}?botAction=approve&photoId=${encodeURIComponent(photoId)}`;
@@ -1157,7 +1164,7 @@
       btn.textContent = '⏳ Invio al Bot in corso...';
 
       try {
-        await fetch(`https://formsubmit.co/ajax/${encodeURIComponent(SECRET_ADMIN_EMAIL)}`, {
+        await fetch(`https://formsubmit.co/ajax/${encodeURIComponent(ADMIN_EMAIL)}`, {
           method: 'POST',
           headers: {
             'Content-Type': 'application/json',
@@ -1199,31 +1206,77 @@
 
     function renderQueueModal() {
       const list = document.getElementById('queueList');
+      const approvedBox = document.getElementById('approvedList');
+
       if (pendingQueue.length === 0) {
-        list.innerHTML = '<p style="color:var(--text-muted); text-align:center; padding:20px;">Nessuna foto in attesa di revisione.</p>';
-        return;
+        list.innerHTML = '<p style="color:var(--text-muted); text-align:center; padding:14px;">Nessuna foto in attesa di revisione.</p>';
+      } else {
+        list.innerHTML = `<div class="admin-section-title">⏳ In attesa (${pendingQueue.length})</div>` + pendingQueue.map(item => {
+          const elapsedMs = Date.now() - item.createdAt;
+          const leftMs = Math.max(0, HOURS_120_MS - elapsedMs);
+          const leftHours = (leftMs / (1000 * 60 * 60)).toFixed(1);
+          return `
+            <div class="queue-card">
+              <img src="${item.dataUrl}" alt="${item.name}">
+              <div class="queue-info">
+                <div><strong>Nome:</strong> ${item.name}</div>
+                <div><strong>Bot:</strong> ✅ Controllo superato</div>
+                <div><strong>Timer 120h:</strong> mancano <strong>${leftHours} ore</strong> all'azione automatica del bot</div>
+              </div>
+              <div class="queue-btns">
+                <button class="btn-action btn-hd" onclick="approvePendingPhoto('${item.id}')">✅ Accetta</button>
+                <button class="btn-action btn-clear" onclick="rejectPendingPhoto('${item.id}')">❌ Rifiuta</button>
+                <button class="btn-action btn-dl" onclick="simulate120Hours('${item.id}')" title="Simula il passaggio di 120 ore">⏩ Simula 120h</button>
+              </div>
+            </div>
+          `;
+        }).join('');
       }
 
-      list.innerHTML = pendingQueue.map(item => {
-        const elapsedMs = Date.now() - item.createdAt;
-        const leftMs = Math.max(0, HOURS_120_MS - elapsedMs);
-        const leftHours = (leftMs / (1000 * 60 * 60)).toFixed(1);
-        return `
+      if (approvedCommunityPhotos.length === 0) {
+        approvedBox.innerHTML = `<div class="admin-section-title">✅ Foto pubblicate (0)</div><p style="color:var(--text-muted); font-size:0.88rem;">Nessuna foto aggiunta pubblicata al momento.</p>`;
+      } else {
+        approvedBox.innerHTML = `<div class="admin-section-title">✅ Foto pubblicate (${approvedCommunityPhotos.length})</div>` + approvedCommunityPhotos.map(photo => `
           <div class="queue-card">
-            <img src="${item.dataUrl}" alt="${item.name}">
+            <img src="${photo.webformatURL}" alt="${photo.tags || 'Foto'}">
             <div class="queue-info">
-              <div><strong>Nome:</strong> ${item.name}</div>
-              <div><strong>Bot:</strong> ✅ Controllo superato</div>
-              <div><strong>Timer 120h:</strong> mancano <strong>${leftHours} ore</strong> all'azione automatica del bot</div>
+              <div><strong>Nome parola chiave:</strong> ${photo.tags || 'Senza nome'}</div>
+              <div><strong>Stato:</strong> Pubblicata sul sito</div>
             </div>
             <div class="queue-btns">
-              <button class="btn-action btn-hd" onclick="approvePendingPhoto('${item.id}')">✅ Accetta</button>
-              <button class="btn-action btn-clear" onclick="rejectPendingPhoto('${item.id}')">❌ Rifiuta</button>
-              <button class="btn-action btn-dl" onclick="simulate120Hours('${item.id}')" title="Simula il passaggio di 120 ore">⏩ Simula 120h</button>
+              <button class="btn-action btn-clear" onclick="deleteCommunityPhoto('${photo.id}')">🗑️ Cancella foto</button>
             </div>
           </div>
-        `;
-      }).join('');
+        `).join('');
+      }
+    }
+
+    function deleteCommunityPhoto(id) {
+      if (!confirm('Vuoi davvero cancellare questa foto dal sito?')) return;
+      approvedCommunityPhotos = approvedCommunityPhotos.filter(p => String(p.id) !== String(id));
+      localStorage.setItem('pf_community_photos', JSON.stringify(approvedCommunityPhotos));
+
+      favorites = favorites.filter(f => String(f.id) !== String(id));
+      localStorage.setItem('pf_favs', JSON.stringify(favorites));
+      updateFavCount();
+
+      selectedForTool = selectedForTool.filter(s => String(s.id) !== String(id));
+      updateSelectionBar();
+
+      currentImages = currentImages.filter(i => String(i.id) !== String(id));
+      if (selectedImage && String(selectedImage.id) === String(id)) {
+        selectedImage = null;
+        closeImageModal();
+      }
+
+      renderQueueModal();
+      if (showingFavs) renderFavorites();
+      else renderGallery(currentImages);
+    }
+
+    function deleteCurrentCommunityPhoto() {
+      if (!selectedImage || !selectedImage.isCommunity) return;
+      deleteCommunityPhoto(selectedImage.id);
     }
 
     function approvePendingPhoto(id, silent = false) {
@@ -1242,7 +1295,7 @@
 
       localStorage.setItem('pf_pending_queue', JSON.stringify(pendingQueue));
       localStorage.setItem('pf_community_photos', JSON.stringify(approvedCommunityPhotos));
-      updateQueueAndCommunityBadges();
+      updateQueueBadge();
       renderQueueModal();
       if (!silent) fetchImages();
     }
@@ -1250,7 +1303,7 @@
     function rejectPendingPhoto(id, silent = false) {
       pendingQueue = pendingQueue.filter(i => i.id !== id);
       localStorage.setItem('pf_pending_queue', JSON.stringify(pendingQueue));
-      updateQueueAndCommunityBadges();
+      updateQueueBadge();
       renderQueueModal();
       if (!silent) fetchImages();
     }
@@ -1263,27 +1316,6 @@
       renderQueueModal();
       fetchImages();
       alert('🤖 Sono passate 120 ore: il bot ha verificato e aggiunto la foto al sito!');
-    }
-
-    function toggleCommunityView(btn) {
-      showingCommunity = !showingCommunity;
-      showingFavs = false;
-      document.getElementById('btnFavTab').classList.remove('active');
-      btn.classList.toggle('active', showingCommunity);
-      if (showingCommunity) {
-        document.getElementById('loadMoreWrap').style.display = 'none';
-        const statusMsg = document.getElementById('statusMsg');
-        if (approvedCommunityPhotos.length === 0) {
-          document.getElementById('gallery').innerHTML = '';
-          statusMsg.textContent = 'Nessuna foto aggiunta ancora. Usa "➕ Aggiungi foto" in alto!';
-          statusMsg.style.display = 'block';
-        } else {
-          statusMsg.style.display = 'none';
-          renderGallery(approvedCommunityPhotos);
-        }
-      } else {
-        fetchImages();
-      }
     }
 
     function applyTranslations() {
@@ -1304,7 +1336,7 @@
       currentLang = lang;
       localStorage.setItem('pf_lang', lang);
       applyTranslations();
-      if (!showingFavs && !showingCommunity) fetchImages();
+      if (!showingFavs) fetchImages();
     }
 
     function toggleDarkMode() {
@@ -1323,7 +1355,7 @@
     /* CRONOLOGIA RICERCHE */
     function saveSearchHistory(term) {
       const clean = term.trim();
-      if (!clean || clean.toLowerCase() === SECRET_ADMIN_EMAIL.toLowerCase()) return;
+      if (!clean || clean === SECRET_ADMIN_CODE || clean.toLowerCase() === ADMIN_EMAIL.toLowerCase()) return;
       searchHistory = [clean, ...searchHistory.filter(t => t.toLowerCase() !== clean.toLowerCase())].slice(0, 5);
       localStorage.setItem('pf_history', JSON.stringify(searchHistory));
       renderSearchHistory();
@@ -1373,17 +1405,15 @@
       const inputEl = document.getElementById('searchInput');
       const val = inputEl.value.trim();
 
-      /* SBLOCCO SEGRETO ADMIN TRAMITE EMAIL NELLA BARRA */
-      if (val.toLowerCase() === SECRET_ADMIN_EMAIL.toLowerCase()) {
+      /* SBLOCCO SEGRETO ADMIN TRAMITE CODICE NELLA BARRA */
+      if (val === SECRET_ADMIN_CODE) {
         inputEl.value = '';
         unlockAdminMode();
         return;
       }
 
       showingFavs = false;
-      showingCommunity = false;
       document.getElementById('btnFavTab').classList.remove('active');
-      document.getElementById('btnCommunity').classList.remove('active');
       currentQuery = val || 'dog';
       if (val) saveSearchHistory(val);
       currentPage = 1;
@@ -1393,11 +1423,9 @@
 
     function setCategory(cat, btn) {
       showingFavs = false;
-      showingCommunity = false;
       document.getElementById('btnFavTab').classList.remove('active');
-      document.getElementById('btnCommunity').classList.remove('active');
       document.querySelectorAll('.filters .filter-btn').forEach(b => {
-        if (b.id !== 'btnPortrait' && b.id !== 'btnCommunity') b.classList.remove('active');
+        if (b.id !== 'btnPortrait') b.classList.remove('active');
       });
       btn.classList.add('active');
       currentCategory = cat;
@@ -1583,7 +1611,6 @@
       }
       updateSelectionBar();
       if (showingFavs) renderFavorites();
-      else if (showingCommunity) renderGallery(approvedCommunityPhotos);
       else renderGallery(currentImages);
     }
 
@@ -1606,7 +1633,6 @@
       selectedForTool = [];
       updateSelectionBar();
       if (showingFavs) renderFavorites();
-      else if (showingCommunity) renderGallery(approvedCommunityPhotos);
       else renderGallery(currentImages);
     }
 
@@ -1787,7 +1813,6 @@
       localStorage.setItem('pf_favs', JSON.stringify(favorites));
       updateFavCount();
       if (showingFavs) renderFavorites();
-      else if (showingCommunity) renderGallery(approvedCommunityPhotos);
       else renderGallery(currentImages);
       if (selectedImage && String(selectedImage.id) === String(id)) updateModalFavButton();
     }
@@ -1798,8 +1823,6 @@
 
     function toggleFavView() {
       showingFavs = !showingFavs;
-      showingCommunity = false;
-      document.getElementById('btnCommunity').classList.remove('active');
       document.getElementById('btnFavTab').classList.toggle('active', showingFavs);
       if (showingFavs) renderFavorites();
       else fetchImages();
@@ -1821,14 +1844,21 @@
 
     /* MODALE IMMAGINE, COPIA LINK & DOWNLOAD */
     function openImageModal(id) {
-      const pool = showingFavs ? favorites : (showingCommunity ? approvedCommunityPhotos : currentImages);
+      const pool = showingFavs ? favorites : currentImages;
       selectedImage = pool.find(i => String(i.id) === String(id));
       if (!selectedImage) return;
 
       document.getElementById('modalImg').src = selectedImage.largeImageURL || selectedImage.webformatURL;
       document.getElementById('modalTags').textContent = selectedImage.tags || 'Image';
       updateModalFavButton();
+      updateModalDeleteButton();
       document.getElementById('imageModal').classList.add('open');
+    }
+
+    function updateModalDeleteButton() {
+      const btn = document.getElementById('modalDeleteBtn');
+      if (!btn) return;
+      btn.style.display = (isAdminUnlocked && selectedImage && selectedImage.isCommunity) ? 'block' : 'none';
     }
 
     function closeImageModal() {
@@ -1929,7 +1959,7 @@
       }
 
       if (document.getElementById('imageModal').classList.contains('open') && selectedImage) {
-        const pool = showingFavs ? favorites : (showingCommunity ? approvedCommunityPhotos : currentImages);
+        const pool = showingFavs ? favorites : currentImages;
         const idx = pool.findIndex(item => String(item.id) === String(selectedImage.id));
         if (idx === -1) return;
 
